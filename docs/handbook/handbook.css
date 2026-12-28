@@ -331,15 +331,23 @@ button {
   user-select: none;
 }
 .peel-stack {
-  --spread: 0;
-  --entrance: 0;
+  --stack-y: -58px;
+  --layer-gap: 6px;
+  --peel-motion: 620ms cubic-bezier(0.25, 0.7, 0.2, 1);
   position: relative;
   width: 220px;
   height: 240px;
   zoom: 0.9;
   transform-style: preserve-3d;
-  transform: translateY(calc(-122px + var(--spread) * 287px + (1 - var(--entrance)) * 64px))
-    rotateX(56deg) rotateZ(-38deg);
+  transform: translate3d(0, var(--stack-y), 0) rotateX(56deg) rotateZ(-38deg);
+  transition: transform var(--peel-motion);
+}
+.peel-stack[data-arrived='true'] {
+  --stack-y: -122px;
+}
+.peel-stack[data-open='true'] {
+  --stack-y: 165px;
+  --layer-gap: 128px;
 }
 .plane {
   position: absolute;
@@ -350,7 +358,8 @@ button {
   border: var(--edge);
   border-radius: 16px;
   background: var(--fill);
-  transform: translateZ(calc(var(--level) * (6px + var(--spread) * 122px)));
+  transform: translateZ(calc(var(--level) * var(--layer-gap)));
+  transition: transform var(--peel-motion);
   pointer-events: none;
 }
 .peel-stack[data-open='true'] .plane {
@@ -732,6 +741,9 @@ main:focus {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .peel-stack {
+    --peel-motion: 0ms;
+  }
   .radio-ticker {
     animation: none;
   }

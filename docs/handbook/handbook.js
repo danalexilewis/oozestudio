@@ -209,11 +209,12 @@ function drawPeel(view) {
   const stack = view.querySelector('.peel-stack')
   const words = view.querySelector('#layer-words')
   const follow = view.querySelector('#follow')
-  const header = document.querySelector('.bar')
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let timers = []
-  let frame = 0
   let openedAt
+  let arrive
+  let separate
+  let arrived = false
+  let open = false
 
   function choose(index, text = layers[index].text) {
     ;[...stack.children].forEach((plane, i) => {
@@ -226,19 +227,20 @@ function drawPeel(view) {
     timers.forEach(clearTimeout)
     timers = []
   }
-  function ease(progress) {
-    const fraction = Math.max(0, Math.min(1, progress))
-    return fraction * fraction * (3 - 2 * fraction)
-  }
-  function showStack(spread, entrance) {
-    stack.style.setProperty('--spread', spread)
-    stack.style.setProperty('--entrance', entrance)
-    stack.dataset.open = spread === 1
+  function showStack(nextArrived, nextOpen) {
+    if (nextArrived !== arrived) {
+      arrived = nextArrived
+      stack.dataset.arrived = arrived
+    }
+    if (nextOpen !== open) {
+      open = nextOpen
+      stack.dataset.open = open
+    }
   }
   function openStack() {
-    if (stack.dataset.open === 'true') return
+    if (open) return
     openedAt = window.scrollY
-    showStack(1, 1)
+    showStack(true, true)
   }
 
   layers.forEach((layer, index) => {
@@ -263,31 +265,24 @@ function drawPeel(view) {
   })
 
   function updateStack() {
-    frame = 0
-    const height = window.innerHeight
     const scroll = Math.max(0, window.scrollY)
-    const top = view.getBoundingClientRect().top + window.scrollY
-    // Bring the closed stack into view before separating the layers. The end
-    // point sits below the sticky header so the open stack has room to be read.
-    const arrive = Math.max(0, top - height * 0.88)
-    const separate = Math.max(arrive + 48, top - height * 0.6)
-    const end = Math.max(separate + 96, top - header.offsetHeight - 24)
-    const spread = ease((scroll - separate) / (end - separate))
-
-    if (openedAt !== undefined && (scroll < openedAt - 24 || spread === 1)) openedAt = undefined
-    if (openedAt !== undefined) return
-    if (reducedMotion.matches) {
-      showStack(Number(scroll >= separate), 1)
-      return
+    if (openedAt !== undefined) {
+      if (scroll >= separate || scroll < openedAt - 24 || scroll === 0) openedAt = undefined
+      else return
     }
-    showStack(spread, ease((scroll - arrive) / (separate - arrive)))
+    // Close a little above the opening point so small scroll reversals don't restart it.
+    const shouldOpen = scroll >= separate || (open && scroll >= separate - 24)
+    showStack(scroll >= arrive || shouldOpen, shouldOpen)
   }
-  function followScroll() {
-    if (!frame) frame = requestAnimationFrame(updateStack)
+  function measureStack() {
+    const height = window.innerHeight
+    const top = view.getBoundingClientRect().top + window.scrollY
+    arrive = Math.max(16, top - height * 0.88)
+    separate = Math.max(arrive + 72, top - height * 0.48)
+    updateStack()
   }
-  window.addEventListener('scroll', followScroll, { passive: true })
-  window.addEventListener('resize', followScroll)
-  reducedMotion.addEventListener('change', followScroll)
+  window.addEventListener('scroll', updateStack, { passive: true })
+  window.addEventListener('resize', measureStack)
   stack.addEventListener('focusin', openStack)
 
   follow.addEventListener('click', () => {
@@ -297,15 +292,13 @@ function drawPeel(view) {
       timers.push(setTimeout(() => choose(index, layer.follow), index * 3200))
     })
   })
-  updateStack()
+  measureStack()
   choose(0)
 
   return () => {
     stop()
-    cancelAnimationFrame(frame)
-    window.removeEventListener('scroll', followScroll)
-    window.removeEventListener('resize', followScroll)
-    reducedMotion.removeEventListener('change', followScroll)
+    window.removeEventListener('scroll', updateStack)
+    window.removeEventListener('resize', measureStack)
   }
 }
 
