@@ -203,11 +203,17 @@ const layers = [
   },
 ]
 
+let closePeel
+
 function drawPeel(view) {
   const stack = view.querySelector('.peel-stack')
-  const words = document.querySelector('#layer-words')
-  const follow = document.querySelector('#follow')
+  const words = view.querySelector('#layer-words')
+  const follow = view.querySelector('#follow')
+  const header = document.querySelector('.bar')
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   let timers = []
+  let frame = 0
+  let openedAt
 
   function choose(index, text = layers[index].text) {
     ;[...stack.children].forEach((plane, i) => {
@@ -220,8 +226,19 @@ function drawPeel(view) {
     timers.forEach(clearTimeout)
     timers = []
   }
-  function pull(amount) {
-    stack.style.setProperty('--spread', amount / 100)
+  function ease(progress) {
+    const fraction = Math.max(0, Math.min(1, progress))
+    return fraction * fraction * (3 - 2 * fraction)
+  }
+  function showStack(spread, entrance) {
+    stack.style.setProperty('--spread', spread)
+    stack.style.setProperty('--entrance', entrance)
+    stack.dataset.open = spread === 1
+  }
+  function openStack() {
+    if (stack.dataset.open === 'true') return
+    openedAt = window.scrollY
+    showStack(1, 1)
   }
 
   layers.forEach((layer, index) => {
@@ -245,31 +262,56 @@ function drawPeel(view) {
     stack.append(plane)
   })
 
-  function followScroll() {
-    if (!view.isConnected) {
-      window.removeEventListener('scroll', followScroll)
-      window.removeEventListener('resize', followScroll)
+  function updateStack() {
+    frame = 0
+    const height = window.innerHeight
+    const scroll = Math.max(0, window.scrollY)
+    const top = view.getBoundingClientRect().top + window.scrollY
+    // Bring the closed stack into view before separating the layers. The end
+    // point sits below the sticky header so the open stack has room to be read.
+    const arrive = Math.max(0, top - height * 0.88)
+    const separate = Math.max(arrive + 48, top - height * 0.6)
+    const end = Math.max(separate + 96, top - header.offsetHeight - 24)
+    const spread = ease((scroll - separate) / (end - separate))
+
+    if (openedAt !== undefined && (scroll < openedAt - 24 || spread === 1)) openedAt = undefined
+    if (openedAt !== undefined) return
+    if (reducedMotion.matches) {
+      showStack(Number(scroll >= separate), 1)
       return
     }
-    const height = window.innerHeight
-    const progress = (height * 0.6 - view.getBoundingClientRect().top) / (height * 0.4)
-    pull(Math.max(0, Math.min(1, progress)) * 100)
+    showStack(spread, ease((scroll - arrive) / (separate - arrive)))
+  }
+  function followScroll() {
+    if (!frame) frame = requestAnimationFrame(updateStack)
   }
   window.addEventListener('scroll', followScroll, { passive: true })
   window.addEventListener('resize', followScroll)
+  reducedMotion.addEventListener('change', followScroll)
+  stack.addEventListener('focusin', openStack)
 
   follow.addEventListener('click', () => {
     stop()
-    pull(100)
+    openStack()
     layers.forEach((layer, index) => {
       timers.push(setTimeout(() => choose(index, layer.follow), index * 3200))
     })
   })
-  followScroll()
+  updateStack()
   choose(0)
+
+  return () => {
+    stop()
+    cancelAnimationFrame(frame)
+    window.removeEventListener('scroll', followScroll)
+    window.removeEventListener('resize', followScroll)
+    reducedMotion.removeEventListener('change', followScroll)
+  }
 }
 
 window.drawPage = () => {
+  closePeel?.()
+  closePeel = undefined
   here = pages.findIndex((page) => page.id === document.body.dataset.page)
   if (here > finished) {
     location.replace(pages[finished].id + '.html')
@@ -283,7 +325,7 @@ window.drawPage = () => {
   drawCopyButtons()
   drawFooter()
   const peel = document.querySelector('.peel-view')
-  if (peel) drawPeel(peel)
+  if (peel) closePeel = drawPeel(peel)
 }
 document.addEventListener(
   'click',

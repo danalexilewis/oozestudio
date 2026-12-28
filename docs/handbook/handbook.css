@@ -307,13 +307,10 @@ button {
 .peel {
   max-width: 620px;
   margin-block: 24px;
+  margin-inline: auto;
 }
 .peel-view {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  height: 740px;
-  overflow: clip;
-  padding: 0;
 }
 .peel-view #follow {
   justify-self: center;
@@ -328,19 +325,21 @@ button {
 .peel-canvas {
   display: grid;
   place-items: center;
-  min-height: 0;
+  height: 472px;
   overflow: clip;
   touch-action: pan-y pinch-zoom;
   user-select: none;
 }
 .peel-stack {
-  --spread: 0.55;
+  --spread: 0;
+  --entrance: 0;
   position: relative;
   width: 220px;
   height: 240px;
-  zoom: 0.78;
+  zoom: 0.9;
   transform-style: preserve-3d;
-  transform: translateY(calc(var(--spread) * 165px)) rotateX(56deg) rotateZ(-38deg);
+  transform: translateY(calc(-122px + var(--spread) * 287px + (1 - var(--entrance)) * 64px))
+    rotateX(56deg) rotateZ(-38deg);
 }
 .plane {
   position: absolute;
@@ -351,9 +350,16 @@ button {
   border: var(--edge);
   border-radius: 16px;
   background: var(--fill);
-  transform: translateZ(calc(var(--level) * (10px + var(--spread) * 118px)));
-  transition: transform 0.12s linear;
+  transform: translateZ(calc(var(--level) * (6px + var(--spread) * 122px)));
+  pointer-events: none;
+}
+.peel-stack[data-open='true'] .plane {
+  pointer-events: auto;
   cursor: pointer;
+}
+.plane:focus-visible > b {
+  outline: 3px solid #1a5fb4;
+  outline-offset: 3px;
 }
 .plane[data-chosen='true'] {
   outline: 6px solid var(--ink);
@@ -383,7 +389,7 @@ button {
 #layer-words {
   justify-self: center;
   width: min(100%, 460px);
-  min-height: 136px;
+  min-height: 112px;
   padding-block-start: 12px;
   border-top: 2px solid var(--ink);
   font-size: 16px;
@@ -705,8 +711,8 @@ main:focus {
     content: 'Ooze';
     font-size: 16px;
   }
-  .peel-view {
-    height: 720px;
+  .peel-canvas {
+    height: 416px;
   }
   .peel-stack {
     zoom: 0.78;
@@ -718,6 +724,9 @@ main:focus {
   }
 }
 @media (max-width: 380px) {
+  .peel-canvas {
+    height: 368px;
+  }
   .peel-stack {
     zoom: 0.68;
   }
@@ -728,8 +737,5 @@ main:focus {
   }
   .radio[data-playing='true'] img {
     animation: none;
-  }
-  .plane {
-    transition: none;
   }
 }
