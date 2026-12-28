@@ -509,11 +509,19 @@ figcaption {
   text-align: center;
 }
 .onward {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 24px;
+  display: grid;
+  max-width: 620px;
   margin-block-start: 64px;
+}
+.onward.stack a.go {
+  position: relative;
+  outline: 4px solid var(--ink);
+  outline-offset: 0;
+  box-shadow: 0 4px 0 var(--ink);
+}
+.onward.stack .finish-handbook {
+  justify-content: center;
+  margin-block-start: 16px;
 }
 :focus-visible {
   outline: 3px solid #1a5fb4;
