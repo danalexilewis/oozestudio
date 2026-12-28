@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Library, Project, Attempt } from '../models/libraries.model.ts'
 import { describeDefaults, isPrintable, logAttempt, printName } from '../domains/workshop.domain.ts'
 import { read, download } from '../client.ts'
+import { AskSheet } from './internal/AskSheet.tsx'
 import { Icon } from './internal/Icon.tsx'
 
 function outcomeLabel(outcome: string) {
@@ -22,6 +23,8 @@ export function Journal({
   const [revision, select] = useState('')
   const [prior, repeat] = useState<Attempt>()
   const [error, report] = useState('')
+  const [correcting, correct] = useState('')
+  const corrected = d.attempts.find((a) => a.id === correcting)
   const original = d.items.find((i) => i.id === revision)
   const records = d.attempts.filter((a) => a.project === p.id)
   if (!models.length && !records.length) return null
@@ -174,20 +177,24 @@ export function Journal({
             >
               Repeat settings
             </button>
-            <button
-              onClick={() => {
-                const corrected = prompt('Correct settings', a.settings)
-                if (corrected !== null) {
-                  a.settings = corrected
-                  save(d).catch((e) => report(String(e)))
-                }
-              }}
-            >
-              Correct settings
-            </button>
+            <button onClick={() => correct(a.id)}>Correct settings</button>
           </article>
         )
       })}
+      {corrected && (
+        <AskSheet
+          title="Correct settings"
+          label="Settings"
+          button="Save settings"
+          value={corrected.settings}
+          optional
+          close={() => correct('')}
+          answer={(settings) => {
+            corrected.settings = settings
+            return save(d)
+          }}
+        />
+      )}
     </section>
   )
 }

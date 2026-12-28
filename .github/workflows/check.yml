@@ -12,7 +12,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
@@ -22,4 +22,38 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npm test
+      - if: runner.os != 'Linux'
+        run: npm test
+      # Linux runners have no screen for the desktop app to open on.
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a npm test
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            file: Oozestudio-Setup.exe
+            program: desktop/dist/release/win-unpacked/Oozestudio.exe
+          - os: macos-latest
+            file: Oozestudio-Mac.dmg
+            program: desktop/dist/release/mac-arm64/Oozestudio.app/Contents/MacOS/Oozestudio
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run installer
+      - name: Try the built program
+        shell: bash
+        run: OOZE_APP="$PWD/${{ matrix.program }}" node --test --test-timeout=120000 desktop/desktop.test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.file }}
+          path: desktop/dist/release/${{ matrix.file }}
+          if-no-files-found: error

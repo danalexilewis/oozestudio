@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Library, Project } from '../models/libraries.model.ts'
 import { item, part, summary } from '../domains/workshop.domain.ts'
+import { AskSheet } from './internal/AskSheet.tsx'
 
 export function ProjectOptions({
   d,
@@ -12,6 +13,7 @@ export function ProjectOptions({
   save: (next: Library) => Promise<void>
 }) {
   const [error, report] = useState('')
+  const [addingPart, addPart] = useState(false)
   function commit() {
     save(d).catch((reason) => report(String(reason)))
   }
@@ -80,17 +82,7 @@ export function ProjectOptions({
           {p.archived && 'Reopen'}
           {!p.archived && 'Archive project'}
         </button>
-        <button
-          onClick={() => {
-            const name = prompt('Name the additional part')?.trim()
-            if (name) {
-              p.parts.push(part(name))
-              commit()
-            }
-          }}
-        >
-          Add part
-        </button>
+        <button onClick={() => addPart(true)}>Add part</button>
         <button
           onClick={() =>
             navigator.clipboard.writeText(summary(d, p)).catch((reason) => report(String(reason)))
@@ -99,6 +91,18 @@ export function ProjectOptions({
           Copy project summary
         </button>
       </div>
+      {addingPart && (
+        <AskSheet
+          title="Add a part"
+          label="Name"
+          button="Add part"
+          close={() => addPart(false)}
+          answer={(name) => {
+            p.parts.push(part(name))
+            return save(d)
+          }}
+        />
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault()

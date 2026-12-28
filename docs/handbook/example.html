@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Watch one change happen · Oozestudio handbook</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="handbook.css" />
+  </head>
+  <body data-page="example">
+    <main id="main">
+      <h1>Watch one change happen</h1>
+
+      <p class="lead">
+        Here’s a real change, made to a copy of Oozestudio. You could ask for the same one.
+      </p>
+      <div class="film" data-film="see"></div>
+      <h2>1. Look at the screen</h2>
+      <div class="shots">
+        <figure>
+          <img
+            src="pictures/before.jpg"
+            width="585"
+            height="1266"
+            alt="The queue on a phone, with two order slips"
+          />
+          <figcaption>The queue as it is today</figcaption>
+        </figure>
+        <div>
+          <p>
+            You’re looking at your queue. Someone wants their storage bin by the 14th, and there’s
+            nowhere to say so.
+          </p>
+          <p>
+            That’s all you need to notice. You don’t need to know what a slip is made of, or where
+            dates are kept.
+          </p>
+          <p>Three questions turn it into something you can ask for:</p>
+          <dl>
+            <dt>What happens now?</dt>
+            <dd>A slip can’t say when I need it.</dd>
+            <dt>What should happen?</dt>
+            <dd>I can pick a day, and see it in the queue.</dd>
+            <dt>How will I know it works?</dt>
+            <dd>I add a date on my phone, it shows up, and my old slips still open.</dd>
+          </dl>
+        </div>
+      </div>
+      <h2>2. Say it</h2>
+      <div class="ask">
+        <p>
+          When I add an order slip, I can’t say when I need it by. I’d like to pick a day on the
+          slip, and see it in the queue. It should be optional. I’ll know it works when I can add a
+          date on my phone, see it in the queue, and still open all my old slips.
+        </p>
+      </div>
+      <p>
+        Notice what isn’t there: no layers, no files, no instructions on how.
+        <strong>Describe the top layer, and the agent works down from it.</strong> It’s good at that
+        part.
+      </p>
+      <h2>3. What the agent did</h2>
+      <ul class="parts" aria-label="What changed in each layer">
+        <li data-changes="true">
+          <b>Screens</b><span>a date box on the slip, and a label in the queue</span>
+        </li>
+        <li><b>Requests</b><span>nothing</span></li>
+        <li data-changes="true"><b>Rules</b><span>the date has to be a real day</span></li>
+        <li data-changes="true">
+          <b>Records</b><span>a slip can remember a date, or not have one</span>
+        </li>
+      </ul>
+      <p>
+        “Or not have one” is why the old slips still open. You asked for that without knowing how
+        it’s done.
+      </p>
+      <h2>4. Look at the screen again</h2>
+      <div class="shots three">
+        <figure>
+          <img
+            src="pictures/form.jpg"
+            width="585"
+            height="1266"
+            alt="The order slip, with a new Needed by box set to 14 January"
+          />
+          <figcaption>A new box on the slip</figcaption>
+        </figure>
+        <figure>
+          <img
+            src="pictures/after.jpg"
+            width="585"
+            height="1266"
+            alt="The queue, where the first slip now says By 14 Jan"
+          />
+          <figcaption>And in the queue</figcaption>
+        </figure>
+        <figure>
+          <video
+            controls
+            playsinline
+            preload="none"
+            width="304"
+            height="590"
+            poster="films/example.jpg"
+            src="films/example.mp4"
+            aria-label="The change being used on a phone-sized screen"
+          ></video>
+          <figcaption>A short recording of the result</figcaption>
+        </figure>
+      </div>
+      <p>
+        Now it’s your turn to judge. Is <b>By 14 Jan</b> clear? Should an urgent one be red? Should
+        it move up the queue by itself? <strong>That judgement is your job</strong>, and no agent
+        can do it for you.
+      </p>
+      <h2>Try this without changing the app</h2>
+      <p>
+        The app will keep changing, so this example has its own frozen starting point called
+        <b>onboarding</b>. After setup, you can ask your agent to make the date change on a separate
+        practice copy from that starting point. Your own library and the current app stay safe.
+      </p>
+      <p>
+        When you’re done practising, you’ll return to the latest <b>main</b> version and choose a
+        change of your own. The practice version is a lesson, so there’s no need to install it as an
+        update.
+      </p>
+    </main>
+    <script src="studio/script.js"></script>
+    <script src="handbook.js"></script>
+    <script src="radio.js"></script>
+  </body>
+</html>

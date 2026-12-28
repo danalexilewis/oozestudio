@@ -1,0 +1,271 @@
+const pages = [
+  { id: 'what', name: 'What you’ve got', fill: 'yellow' },
+  { id: 'look', name: 'Look around Oozestudio', fill: 'coral' },
+  { id: 'under', name: 'What’s under the screen', fill: 'sky' },
+  { id: 'example', name: 'Watch one change happen', fill: 'mint' },
+  { id: 'setup', name: 'Meet your building agent', fill: 'lilac' },
+  { id: 'change', name: 'Make your first change', fill: 'coral' },
+  { id: 'next', name: 'Keep going', fill: 'yellow' },
+]
+let here = 0
+let finished = 0
+try {
+  finished = Math.max(
+    0,
+    Math.min(pages.length, Number(localStorage.getItem('handbook-finished')) || 0),
+  )
+} catch {}
+
+function element(name, text = '', className = '') {
+  const made = document.createElement(name)
+  made.textContent = text
+  if (className) made.className = className
+  return made
+}
+
+function pageLink(page, className = '', onward = false) {
+  const link = element('a', '', className)
+  link.href = page.id + '.html'
+  if (!onward && pages.indexOf(page) > finished) {
+    link.removeAttribute('href')
+    link.setAttribute('aria-disabled', 'true')
+    link.title = 'Finish the earlier pages first'
+  }
+  link.style.setProperty('--fill', 'var(--' + page.fill + ')')
+  return link
+}
+
+// The cover stacks the pages from the bottom up, in the order you'd print them.
+function drawCover(stack) {
+  pages.forEach((page, index) => {
+    const link = pageLink(page)
+    link.append(element('b', index + 1), page.name)
+    if (index < finished) {
+      const sticker = element('span', '✓ Done', 'sticker')
+      link.append(sticker)
+    }
+    stack.prepend(link)
+  })
+  stack.append(element('span', 'Start at the bottom, like a print does.'))
+}
+
+function drawHeader() {
+  const skip = element('a', 'Skip to the page', 'skip')
+  skip.href = '#main'
+  const top = element('header', '', 'bar')
+  const home = element('a', 'Oozestudio handbook', 'home')
+  home.href = 'index.html'
+  const steps = element('nav')
+  steps.setAttribute('aria-label', 'Pages')
+  pages.forEach((page, index) => {
+    const link = pageLink(page)
+    link.textContent = index + 1
+    if (index <= finished) link.title = page.name
+    link.setAttribute('aria-label', index + 1 + '. ' + page.name)
+    link.dataset.done = index < finished || index === here
+    if (index === here) link.setAttribute('aria-current', 'page')
+    steps.append(link)
+  })
+  top.append(home, steps)
+  document.body.prepend(skip, top)
+}
+
+function drawPageLinks() {
+  const onward = element('nav', '', 'onward')
+  onward.setAttribute('aria-label', 'Next page')
+  const next = pages[here + 1]
+  if (next) {
+    const link = pageLink(next, 'go', true)
+    link.textContent = 'Next: ' + next.name
+    onward.append(link)
+  }
+  const back = pages[here - 1]
+  if (back) {
+    const link = pageLink(back)
+    link.textContent = 'Back: ' + back.name
+    onward.append(link)
+  }
+  if (!next && here >= 0) {
+    const finish = element('a', 'Finish handbook', 'go finish-handbook')
+    finish.href = 'index.html'
+    onward.prepend(finish)
+  }
+  document.querySelector('main').append(onward)
+}
+
+function drawFooter() {
+  const footer = element('footer')
+  const project = element('a', 'Oozestudio on GitHub')
+  project.href = 'https://github.com/danalexilewis/oozestudio'
+  const badge = element('span', '', 'built')
+  badge.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>'
+  badge.append('Built on Strata')
+  const music = element('a', 'Music by HoliznaCC0')
+  music.href = 'https://freemusicarchive.org/music/holiznacc0/public-domain-lofi'
+  footer.append(project, music, badge)
+  document.body.append(footer)
+}
+
+function drawFilms() {
+  for (const place of document.querySelectorAll('.film')) {
+    const name = place.dataset.film
+    const { title, lines } = window.filmScript[name]
+    const video = element('video')
+    video.controls = true
+    video.playsInline = true
+    video.preload = 'none'
+    video.width = 1280
+    video.height = 720
+    video.poster = 'films/' + name + '.jpg'
+    video.src = 'films/' + name + '.mp4'
+    video.setAttribute('aria-label', 'Film: ' + title)
+    const words = element('details')
+    words.append(element('summary', 'Read it instead'), element('p', lines.join(' ')))
+    place.append(video, words)
+  }
+}
+
+function drawCopyButtons() {
+  for (const button of document.querySelectorAll('[data-copy]')) {
+    const label = button.textContent
+    button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy).textContent
+      try {
+        await navigator.clipboard.writeText(text.trim().replace(/\s+/g, ' '))
+        button.textContent = 'Copied'
+      } catch {
+        button.textContent = 'Select the text to copy it'
+      }
+      setTimeout(() => (button.textContent = label), 2500)
+    })
+  }
+}
+
+const layers = [
+  {
+    name: 'Screens',
+    fill: 'yellow',
+    text: 'What you see and tap. This is the only layer you ever need to describe.',
+    follow: 'You pick 14 January. The screen shows it, but nothing is saved yet.',
+    card: '<img src="pictures/after.jpg" alt="" draggable="false">',
+  },
+  {
+    name: 'Requests',
+    fill: 'sky',
+    text: 'The few things a screen is allowed to ask for. A screen can’t reach past this layer.',
+    follow: 'The screen asks: “Please save this library.”',
+    card: '<p>Save this library, please.</p>',
+  },
+  {
+    name: 'Rules',
+    fill: 'mint',
+    text: 'What makes sense. If a rule says no, the save stops and your records aren’t touched.',
+    follow: 'Is it a real day? Yes. Does the slip have a model? Yes. Carry on.',
+    card: '<p>✓ It has a model</p><p>✓ At least one copy</p><p>✓ The date is a real day</p>',
+  },
+  {
+    name: 'Records',
+    fill: 'lilac',
+    text: 'What’s saved on this device. Changes here need the most care, because everything you’ve already saved must still open.',
+    follow: 'Saved. Next time you open the app, the date is still there.',
+    card: '<p>Project: Storage</p><p>Copies: 2</p><p>Filament: Green PLA</p><p>Needed by: 14 Jan</p>',
+  },
+]
+
+function drawPeel(view) {
+  const canvas = view.querySelector('.peel-canvas')
+  const stack = view.querySelector('.peel-stack')
+  const words = document.querySelector('#layer-words')
+  const spread = document.querySelector('#spread')
+  const follow = document.querySelector('#follow')
+  let timers = []
+
+  function choose(index, text = layers[index].text) {
+    ;[...stack.children].forEach((plane, i) => {
+      plane.dataset.chosen = i === index
+      plane.setAttribute('aria-pressed', String(i === index))
+    })
+    words.replaceChildren(element('b', layers[index].name), element('p', text))
+  }
+  function stop() {
+    timers.forEach(clearTimeout)
+    timers = []
+  }
+  function pull(amount) {
+    spread.value = amount
+    stack.style.setProperty('--spread', spread.value / 100)
+  }
+
+  layers.forEach((layer, index) => {
+    const plane = element('div', '', 'plane')
+    plane.tabIndex = 0
+    plane.setAttribute('role', 'button')
+    plane.setAttribute('aria-label', layer.name + ' layer')
+    plane.style.setProperty('--fill', 'var(--' + layer.fill + ')')
+    plane.style.setProperty('--level', layers.length - 1 - index)
+    plane.innerHTML = '<b>' + layer.name + '</b><div>' + layer.card + '</div>'
+    plane.addEventListener('click', () => {
+      stop()
+      choose(index)
+    })
+    plane.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
+      stop()
+      choose(index)
+    })
+    stack.append(plane)
+  })
+
+  spread.addEventListener('input', () => pull(spread.value))
+  let from
+  canvas.addEventListener('pointerdown', (event) => {
+    from = { y: event.clientY, amount: Number(spread.value) }
+  })
+  window.addEventListener('pointermove', (event) => {
+    if (from) pull(from.amount + (from.y - event.clientY) / 2.5)
+  })
+  for (const end of ['pointerup', 'pointercancel'])
+    window.addEventListener(end, () => (from = undefined))
+
+  follow.addEventListener('click', () => {
+    stop()
+    pull(100)
+    layers.forEach((layer, index) => {
+      timers.push(setTimeout(() => choose(index, layer.follow), index * 3200))
+    })
+  })
+  pull(100)
+  choose(0)
+}
+
+window.drawPage = () => {
+  here = pages.findIndex((page) => page.id === document.body.dataset.page)
+  if (here > finished) {
+    location.replace(pages[finished].id + '.html')
+    return
+  }
+  drawHeader()
+  const cover = document.querySelector('.stack')
+  if (cover) drawCover(cover)
+  else drawPageLinks()
+  drawFilms()
+  drawCopyButtons()
+  drawFooter()
+  const peel = document.querySelector('.peel-view')
+  if (peel) drawPeel(peel)
+}
+document.addEventListener(
+  'click',
+  (event) => {
+    if (!event.target.closest('.onward .go')) return
+    if (here < 0) return
+    finished = Math.max(finished, here + 1)
+    try {
+      localStorage.setItem('handbook-finished', String(finished))
+    } catch {}
+  },
+  true,
+)
+window.drawPage()

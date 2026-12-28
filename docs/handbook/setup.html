@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Get your own copy · Oozestudio handbook</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="handbook.css" />
+  </head>
+  <body data-page="setup">
+    <main id="main">
+      <h1>Meet your building agent</h1>
+      <p class="lead">
+        Your agent handles the technical work. You tell it what you want and decide if it feels
+        right.
+      </p>
+      <h2>Open an agent on your PC</h2>
+      <p>
+        Use an AI tool that can work with files on your computer, such as Codex or Claude Code. If
+        your tool offers GPT-6.1 Terra, it’s a good starting point for small screen changes. You can
+        ask your agent to use a more capable model if a task proves difficult.
+      </p>
+      <p>Make an empty folder for the project, open it in your agent, and send this message:</p>
+      <div class="ask">
+        <p id="setup">
+          I want to learn to change Oozestudio: https://github.com/danalexilewis/oozestudio. I don’t
+          write code. Please get the project ready in this folder, install what it needs, and
+          explain any permissions or sign-ins before I approve them. Start with the protected
+          onboarding practice version, read its AGENTS.md and use a separate test library, never my
+          real projects. Open a test copy and show me how to try it.
+        </p>
+        <button type="button" data-copy="setup">Copy message</button>
+      </div>
+      <p>
+        The agent may need you to approve an installation or sign in. It should explain what it
+        needs and why. You don’t need to type commands yourself.
+      </p>
+      <h2>You’re ready when</h2>
+      <ul class="ready">
+        <li>you can open the test copy and see the examples</li>
+        <li>you know the test copy is separate from your own library</li>
+        <li>your agent can explain what the app never does to a printer</li>
+      </ul>
+      <h2>If you get stuck</h2>
+      <p>
+        Show your agent what happened and say
+        <b>“Explain this in plain words and help me fix it.”</b> You can also show it a screenshot.
+      </p>
+    </main>
+    <script src="studio/script.js"></script>
+    <script src="handbook.js"></script>
+    <script src="radio.js"></script>
+  </body>
+</html>

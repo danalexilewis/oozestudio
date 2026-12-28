@@ -10,9 +10,11 @@ import { ChatError } from './chat-auth.mjs'
 import { chatService } from './chat.mjs'
 import { catalogue } from './geometry.mjs'
 import { homeFolder } from './home.mjs'
+import { openLog } from './log.mjs'
 
 export async function start(folder, root, port, options = {}) {
   const w = workspace(folder, root)
+  const log = openLog(folder)
   const tokenFile = path.join(folder, 'pairing-key')
   if (!fs.existsSync(tokenFile))
     fs.writeFileSync(tokenFile, randomBytes(24).toString('hex'), { mode: 0o600 })
@@ -24,7 +26,18 @@ export async function start(folder, root, port, options = {}) {
     (!publicOrigin.startsWith('https://') || new URL(publicOrigin).origin !== publicOrigin)
   )
     throw Error('PRINT_PUBLIC_ORIGIN must be the exact HTTPS address, without a trailing slash.')
-  const chat = chatService(folder, root, { ...options, publicOrigin })
+  const chat = chatService(folder, root, { ...options, publicOrigin, log })
+  function record(route, sent, result) {
+    if (route === '/sync') log('PC jobs', 'info', 'Synced', sent.projects.length + ' projects')
+    if (route === '/catalogue')
+      log('PC jobs', 'info', 'Models folder read', result.files.length + ' files')
+    if (route === '/job') {
+      let level = 'info'
+      if (result.status.startsWith('Paused')) level = 'problem'
+      const name = sent.item?.name || 'missing model'
+      log('PC jobs', level, sent.job.action, name + ' · ' + result.status)
+    }
+  }
   async function respond(req, res) {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -62,11 +75,14 @@ export async function start(folder, root, port, options = {}) {
         res.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8' })
         let message = 'Check the submitted fields.'
         if (error instanceof ChatError) message = error.message
+        // A device that is signed out asks again and again, so only other refusals are kept.
+        if (status !== 401) log('Chat', 'problem', 'Request refused', message)
         res.end(message)
       }
       return
     }
     if (req.method !== 'POST' || req.headers.authorization !== 'Bearer ' + key) {
+      if (req.headers.authorization) log('PC jobs', 'problem', 'Wrong pairing key')
       res.writeHead(401)
       res.end('Check the PC pairing key.')
       return
@@ -91,9 +107,14 @@ export async function start(folder, root, port, options = {}) {
       if (req.url === '/read') result = w.read(v.library, v.project)
       if (req.url === '/preview') result = w.request(v.library, v.project, v.revision)
       if (!result) throw Error('Unknown request')
+      record(req.url, v, result)
       res.setHeader('Content-Type', 'application/json')
       res.end(JSON.stringify(result))
     } catch (e) {
+      let reason = e.message
+      // A parsing error quotes what was sent.
+      if (e instanceof SyntaxError) reason = 'The request could not be read.'
+      log('PC jobs', 'problem', 'Request failed', reason)
       res.writeHead(400)
       res.end(e.message)
     }
@@ -120,6 +141,7 @@ export async function start(folder, root, port, options = {}) {
     }
   }
   chat.listen(boundPort)
+  log('App', 'info', 'Server started', 'Port ' + boundPort)
   return server
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
