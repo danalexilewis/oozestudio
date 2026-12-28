@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Get your own copy · Oozestudio handbook</title>
+    <title>Meet your building agent · Oozestudio handbook</title>
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="handbook.css" />
   </head>
@@ -13,6 +13,21 @@
       <p class="lead">
         Your agent handles the technical work. You tell it what you want and decide if it feels
         right.
+      </p>
+      <h2>Get the project</h2>
+      <p>
+        The Oozestudio project lives on GitHub. This is where its files are kept, so your agent can
+        get a copy for you to work on. You can look around the project page at any time.
+      </p>
+      <p>
+        <a class="go" href="https://github.com/danalexilewis/oozestudio"
+          >Open Oozestudio on GitHub ↗</a
+        >
+      </p>
+      <p>
+        You don’t need to download or unpack the files yourself: the message below asks your agent
+        to get the practice copy and set it up. Your installed app and personal library stay
+        separate.
       </p>
       <h2>Open an agent on your PC</h2>
       <p>
@@ -41,6 +56,57 @@
         <li>you know the test copy is separate from your own library</li>
         <li>your agent can explain what the app never does to a printer</li>
       </ul>
+      <h2>Open it on your phone</h2>
+      <p>
+        Your phone needs a way to reach the app running on your PC. <strong>Tailscale</strong> makes
+        a private connection between your devices, even when they’re on different networks.
+        Tailscale Serve gives your PC a private address for Oozestudio. The address works for
+        devices allowed on your Tailscale network; it isn’t a public website.
+      </p>
+      <ol>
+        <li>
+          <b>Put Tailscale on both devices.</b> Get it for your PC and phone from
+          <a href="https://tailscale.com/download">tailscale.com/download</a>. Open it on each and
+          sign in to the same Tailscale network. Your phone may ask to add a VPN configuration;
+          accept it so Tailscale can connect. If someone else manages the network, they may need to
+          invite your devices or approve access.
+        </li>
+        <li>
+          <b>Keep the PC awake.</b> Open Oozestudio, choose <b>This PC</b> (or <b>This Mac</b>), and
+          check that the server says <b>Running</b>. Connect Tailscale on the PC and the phone.
+        </li>
+        <li>
+          <b>Set up the private address.</b> Tailscale Serve needs to point at Oozestudio on the PC.
+          If that’s already been set up, skip to the next step. Otherwise ask your agent using the
+          message below. It may ask you to approve Tailscale’s HTTPS setup in a browser.
+        </li>
+        <li>
+          <b>Open it on your phone.</b> In <b>This PC → Your phone</b>, paste the private HTTPS
+          address your agent gives you and choose <b>Save address</b>. Scan the QR code with your
+          phone, or type that address into its browser. You should see Oozestudio’s library.
+        </li>
+      </ol>
+      <div class="ask">
+        <p id="phone-setup">
+          Please help me open Oozestudio on my phone using Tailscale. Check that the PC server is
+          running, then configure Tailscale Serve to forward its private HTTPS address to
+          http://127.0.0.1:4178. Explain any permissions or browser approvals before I accept them.
+          Tell me the private address so I can save it under This PC → Your phone and scan the QR
+          code. Keep it private to my Tailscale network; don’t use Funnel or publish it publicly.
+        </p>
+        <button type="button" data-copy="phone-setup">Copy message for your agent</button>
+      </div>
+      <p>
+        If it doesn’t open, check that both devices show Tailscale as connected, the PC is awake,
+        the server is running, and you used the saved <b>https://…ts.net</b> address. An address
+        beginning <b>127.0.0.1</b> points to the phone itself, so it won’t reach the PC. Your agent
+        can help check Tailscale Serve and network permissions.
+      </p>
+      <p>
+        Opening the library is separate from pairing it for PC jobs. If Oozestudio asks for a
+        pairing key, use <b>This PC → Copy pairing key</b> and keep it private. See the
+        <a href="../guide.md">setup guide</a> for the detailed pairing steps.
+      </p>
       <h2>If you get stuck</h2>
       <p>
         Show your agent what happened and say

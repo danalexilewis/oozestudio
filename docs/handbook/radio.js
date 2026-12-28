@@ -67,7 +67,16 @@ function drawRadio() {
     const playing = !audio.paused
     radio.dataset.started = started
     radio.dataset.playing = playing
-    name.textContent = problem || tracks[current].name
+    const title = problem || tracks[current].name
+    name.title = title
+    const ticker = document.createElement('span')
+    ticker.className = 'radio-ticker'
+    const first = document.createElement('span')
+    first.textContent = title
+    const repeat = first.cloneNode(true)
+    repeat.setAttribute('aria-hidden', 'true')
+    ticker.append(first, repeat)
+    name.replaceChildren(ticker)
     mute.hidden = !started
     next.hidden = !started
     name.hidden = !started
