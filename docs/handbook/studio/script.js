@@ -51,7 +51,7 @@ window.filmScript = {
     title: 'How a change gets made',
     lines: [
       'You don’t have to write code. You describe what you want.',
-      'Your agent makes the change on a copy, called a branch.',
+      'Your agent makes the change in a separate test copy.',
       'Tests check that the old things still work.',
       'Then you try it. Does it feel right?',
       'If you like it, keep it. If you don’t, throw the copy away.',

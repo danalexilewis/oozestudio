@@ -25,15 +25,17 @@ If a request breaks one, say so before you build it.
 
 They'll describe a screen. Work out the layers yourself, and don't ask them which file or layer. `docs/handbook/example.html` shows a whole change from their side.
 
+The protected `onboarding` branch is a fixed snapshot for the handbook's date exercise. For practice, fetch it and make a separate branch from `origin/onboarding`; never commit to or merge into `onboarding`. Use a separate test library. If asked for a practice PR, target `onboarding`, explain that it should be closed rather than merged, and ask before publishing it. Afterwards, preserve any unfinished work, fetch the latest `main`, and make a fresh branch from `main` for the owner's real change. The lesson may look different from the current app; explain that plainly.
+
 1. **Say it back.** What will look different, what you'll save, and what stays the same. Ask only what you can't settle from the app.
 2. **Branch** from the newest `main`. Name it after the change, such as `needed-by-date`.
 3. **Build it**, then run the checks and try it in the test copy.
 4. **Hand it over.** Open the test copy and give them two or three things to try. Expect a few rounds.
-5. **When they're happy**, commit, push and open the pull request with `gh pr create`. Fill in `.github/pull_request_template.md` in their voice, with no file names.
+5. **When they're happy**, ask how they want to share the change. Commit, push and open a pull request only when they authorize those steps. Fill in `.github/pull_request_template.md` in their voice, with no file names.
 6. **The video is theirs.** Open the pull request in their browser. Ask them to record themselves using the change, with the example projects, and drag the file into the description. It has to be under 10 MB. The command line can't attach it.
 7. **Watch the checks.** If one fails, explain it in one sentence and fix it. Merge only when they ask.
 
-The first few times, say what each GitHub word means as it comes up: branch, commit, pull request, merge.
+Handle version control for them. Explain a term briefly when it is needed to make a decision; the lesson is about directing an agent, not learning Git commands.
 
 ## How it fits together
 

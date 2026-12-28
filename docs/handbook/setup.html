@@ -9,78 +9,42 @@
   </head>
   <body data-page="setup">
     <main id="main">
-      <h1>Get your own copy</h1>
-
+      <h1>Meet your building agent</h1>
       <p class="lead">
-        You need three things: a GitHub account, an AI agent on your PC, and one message to send it.
+        Your agent handles the technical work. You tell it what you want and decide if it feels
+        right.
       </p>
-      <h2>1. Join the project on GitHub</h2>
+      <h2>Open an agent on your PC</h2>
       <p>
-        <strong>GitHub</strong> is where the app’s files live, with every version there has ever
-        been. Think of it as a shared folder with a perfect memory.
+        Use an AI tool that can work with files on your computer, such as Codex or Claude Code. If
+        your tool offers GPT-6.1 Terra, it’s a good starting point for small screen changes. You can
+        ask your agent to use a more capable model if a task proves difficult.
       </p>
-      <ol>
-        <li>Make a free account at <a href="https://github.com/signup">github.com</a>.</li>
-        <li>
-          Send your username to the person who gave you this handbook. They’ll add you to the
-          project.
-        </li>
-        <li>
-          Accept the invitation. It comes by email, and also shows at the top of the
-          <a href="https://github.com/danalexilewis/oozestudio">project page</a>.
-        </li>
-      </ol>
-      <h2>2. Open your AI tool</h2>
-      <p>
-        Use the one you like. Each of these can work on files in a folder, which is what you need:
-      </p>
-      <ul>
-        <li>the <b>Claude</b> desktop app, in its <b>Code</b> tab</li>
-        <li>the <b>ChatGPT</b> desktop app, with <b>Codex</b></li>
-      </ul>
-      <p>
-        Make a new, empty folder called <b>Oozestudio</b> and choose it as the folder to work in.
-      </p>
-      <h2>3. Send this message</h2>
+      <p>Make an empty folder for the project, open it in your agent, and send this message:</p>
       <div class="ask">
         <p id="setup">
-          I’m setting up Oozestudio so I can change it: https://github.com/danalexilewis/oozestudio.
-          I’m not a developer, so please do the technical parts and tell me what’s happening in
-          plain words. Check whether this PC has Git, Node and the GitHub command line tool, and
-          install any that are missing. Help me sign in to GitHub. Then get a copy of the project
-          into this folder, install what it needs, and read its AGENTS.md. Last, open the test copy,
-          which keeps my real library out of it.
+          I want to learn to change Oozestudio: https://github.com/danalexilewis/oozestudio. I don’t
+          write code. Please get the project ready in this folder, install what it needs, and
+          explain any permissions or sign-ins before I approve them. Start with the protected
+          onboarding practice version, read its AGENTS.md and use a separate test library, never my
+          real projects. Open a test copy and show me how to try it.
         </p>
         <button type="button" data-copy="setup">Copy message</button>
       </div>
       <p>
-        It will ask permission before it installs things. That’s normal, and saying yes to these is
-        fine:
+        The agent may need you to approve an installation or sign in. It should explain what it
+        needs and why. You don’t need to type commands yourself.
       </p>
-      <dl>
-        <dt>Git</dt>
-        <dd>Keeps track of every version of the files.</dd>
-        <dt>Node</dt>
-        <dd>Runs the app while you’re working on it.</dd>
-        <dt>GitHub command line tool</dt>
-        <dd>Lets your agent send your changes to GitHub. You’ll sign in once, in your browser.</dd>
-        <dt>Dependencies</dt>
-        <dd>
-          Ready-made parts the app is built from, such as the 3D viewer. The first time takes a few
-          minutes.
-        </dd>
-      </dl>
       <h2>You’re ready when</h2>
       <ul class="ready">
-        <li>an Oozestudio window opens with an empty library</li>
-        <li>you can add an idea to it, and it isn’t in your real app</li>
-        <li>your agent can tell you what Oozestudio never does to a printer</li>
+        <li>you can open the test copy and see the examples</li>
+        <li>you know the test copy is separate from your own library</li>
+        <li>your agent can explain what the app never does to a printer</li>
       </ul>
       <h2>If you get stuck</h2>
       <p>
-        Copy the error, or take a picture of the screen, and give it to your agent. Then say
-        <b>“Explain what went wrong and fix it.”</b> That works more often than you’d think. If it’s
-        going in circles, close it, start a new conversation, and tell it where you’d got to.
+        Show your agent what happened and say
+        <b>“Explain this in plain words and help me fix it.”</b> You can also show it a screenshot.
       </p>
     </main>
     <script src="studio/script.js"></script>

@@ -3,7 +3,7 @@ const pages = [
   { id: 'look', name: 'Look around Oozestudio', fill: 'coral' },
   { id: 'under', name: 'What’s under the screen', fill: 'sky' },
   { id: 'example', name: 'Watch one change happen', fill: 'mint' },
-  { id: 'setup', name: 'Get your own copy', fill: 'lilac' },
+  { id: 'setup', name: 'Meet your building agent', fill: 'lilac' },
   { id: 'change', name: 'Make your first change', fill: 'coral' },
   { id: 'next', name: 'Keep going', fill: 'yellow' },
 ]
