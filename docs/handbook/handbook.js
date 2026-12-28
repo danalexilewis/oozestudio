@@ -8,6 +8,13 @@ const pages = [
   { id: 'next', name: 'Keep going', fill: 'yellow' },
 ]
 let here = 0
+const githubStars = fetch('https://api.github.com/repos/danalexilewis/oozestudio')
+  .then((response) => {
+    if (!response.ok) throw Error('Stars unavailable')
+    return response.json()
+  })
+  .then((repo) => repo.stargazers_count)
+  .catch(() => undefined)
 let finished = 0
 try {
   finished = Math.max(
@@ -66,7 +73,22 @@ function drawHeader() {
     if (index === here) link.setAttribute('aria-current', 'page')
     steps.append(link)
   })
-  top.append(home, steps)
+  const bottom = element('div', '', 'header-pages')
+  const github = element('a', '', 'github-link')
+  github.href = 'https://github.com/danalexilewis/oozestudio'
+  github.setAttribute('aria-label', 'Oozestudio on GitHub')
+  github.title = 'Oozestudio on GitHub'
+  github.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.3 11.3 0 0 0-3.57 22c.57.1.77-.24.77-.54v-2.1c-3.15.68-3.82-1.33-3.82-1.33-.51-1.31-1.26-1.66-1.26-1.66-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.66 1.23 3.31.94.1-.73.4-1.23.72-1.51-2.52-.29-5.17-1.26-5.17-5.59 0-1.24.44-2.25 1.16-3.04-.12-.29-.5-1.44.11-3 0 0 .95-.3 3.11 1.16a10.8 10.8 0 0 1 5.67 0c2.16-1.46 3.1-1.16 3.1-1.16.62 1.56.23 2.71.12 3 .72.79 1.16 1.8 1.16 3.04 0 4.34-2.65 5.3-5.18 5.58.41.35.77 1.04.77 2.1v3.09c0 .3.2.65.78.54A11.3 11.3 0 0 0 12 .7Z"/></svg>'
+  githubStars.then((count) => {
+    if (!Number.isInteger(count)) return
+    github.append(
+      element('span', '★ ' + Intl.NumberFormat('en', { notation: 'compact' }).format(count)),
+    )
+    github.setAttribute('aria-label', 'Oozestudio on GitHub, ' + count + ' stars')
+  })
+  bottom.append(steps, github)
+  top.append(home, bottom)
   document.body.prepend(skip, top)
 }
 
