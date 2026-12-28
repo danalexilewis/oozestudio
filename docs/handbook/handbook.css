@@ -59,6 +59,25 @@ body {
 .bar nav {
   display: flex;
 }
+.header-pages {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.github-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.github-link svg {
+  width: 24px;
+  height: 24px;
+}
 .bar nav a {
   display: grid;
   place-items: center;
@@ -599,6 +618,19 @@ footer {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.radio-ticker {
+  display: flex;
+  width: max-content;
+  animation: radio-scroll 10s linear infinite;
+}
+.radio-ticker span {
+  padding-inline-end: 32px;
+}
+@keyframes radio-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
 .radio[data-named='true'] .radio-name,
 .radio:hover .radio-name {
   width: 116px;
@@ -636,8 +668,9 @@ main:focus {
     height: 112px;
     padding-inline: 20px;
   }
-  .bar nav {
-    justify-self: center;
+  .header-pages {
+    justify-content: space-between;
+    gap: 6px;
   }
   .radio[data-started='true'] .radio-begin {
     display: none;
@@ -664,7 +697,7 @@ main:focus {
     line-height: 1.2;
   }
   .bar nav a {
-    width: 36px;
+    width: 30px;
   }
   .peel-view {
     height: 720px;
@@ -684,6 +717,9 @@ main:focus {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .radio-ticker {
+    animation: none;
+  }
   .radio[data-playing='true'] img {
     animation: none;
   }
