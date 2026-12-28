@@ -312,7 +312,7 @@ button {
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   height: 740px;
-  overflow: hidden;
+  overflow: clip;
   padding: 16px;
   border: var(--edge);
   border-radius: 20px;
@@ -332,7 +332,8 @@ button {
   display: grid;
   place-items: center;
   min-height: 0;
-  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
 }
 .peel-stack {
@@ -347,7 +348,8 @@ button {
 .plane {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
   padding: 10px 14px;
   border: var(--edge);
   border-radius: 16px;
