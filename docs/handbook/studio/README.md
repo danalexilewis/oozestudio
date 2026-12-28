@@ -14,3 +14,5 @@ You need Google Chrome and [ffmpeg](https://ffmpeg.org).
 Make one WAV file for each line in `script.js`. Name it with the film and the line number, such as `voice/print-1.wav`, and run `make.mjs` again. Each film stretches to fit the voice. It needs every line, or none.
 
 Only use a voice whose owner has said yes. `voice/` isn't kept in the repository.
+
+The handbook has music. If the films get voices, make `radio.js` pause while a film plays.

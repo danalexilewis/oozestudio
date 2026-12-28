@@ -99,7 +99,7 @@ main {
   align-items: end;
   gap: 48px;
   width: min(1080px, 100% - 40px);
-  min-height: calc(100dvh - 90px);
+  min-height: calc(100dvh - 156px);
   align-content: center;
 }
 h1 {
@@ -490,7 +490,7 @@ footer {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 24px;
-  padding-block: 24px 40px;
+  padding-block: 24px 104px;
   font-size: 16px;
 }
 .built {
@@ -505,6 +505,86 @@ footer {
   stroke: currentColor;
   stroke-width: 4;
   stroke-linecap: round;
+}
+/* The radio */
+.radio {
+  position: fixed;
+  z-index: 3;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: var(--edge);
+  border-radius: 32px;
+  background: #fff;
+}
+.radio button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+.radio button:not(:disabled):hover {
+  background: var(--paper);
+}
+.radio .radio-begin {
+  display: flex;
+  gap: 8px;
+  width: auto;
+  padding-inline: 4px 14px;
+  border-radius: 24px;
+  color: var(--ink);
+  font-size: 16px;
+}
+.radio .radio-begin:disabled {
+  padding: 4px;
+  cursor: default;
+}
+.radio img {
+  border-radius: 10px;
+}
+.radio-name {
+  width: 0;
+  overflow: hidden;
+  transition: width 0.2s;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.radio[data-named='true'] .radio-name,
+.radio:hover .radio-name {
+  width: 116px;
+}
+.radio svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.radio [hidden] {
+  display: none;
+}
+.radio[data-playing='true'] img {
+  animation: bob 0.8s ease-in-out infinite alternate;
+}
+@keyframes bob {
+  from {
+    transform: rotate(-7deg) translateY(1px);
+  }
+  to {
+    transform: rotate(7deg) translateY(-2px);
+  }
+}
+main:focus {
+  outline: none;
 }
 @media (max-width: 760px) {
   .cover,
@@ -537,6 +617,9 @@ footer {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .radio[data-playing='true'] img {
+    animation: none;
+  }
   .plane {
     transition: none;
   }

@@ -6,7 +6,7 @@ const pages = [
   { id: 'change', name: 'Make your first change', fill: 'coral' },
   { id: 'next', name: 'Keep going', fill: 'yellow' },
 ]
-const here = pages.findIndex((page) => page.id === document.body.dataset.page)
+let here = 0
 
 function element(name, text = '', className = '') {
   const made = document.createElement(name)
@@ -76,7 +76,9 @@ function drawFooter() {
   badge.innerHTML =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>'
   badge.append('Built on Strata')
-  footer.append(project, badge)
+  const music = element('a', 'Music by HoliznaCC0')
+  music.href = 'https://freemusicarchive.org/music/holiznacc0/public-domain-lofi'
+  footer.append(project, music, badge)
   document.body.append(footer)
 }
 
@@ -212,11 +214,15 @@ function drawPeel(view) {
   choose(0)
 }
 
-const cover = document.querySelector('.stack')
-if (cover) drawCover(cover)
-else drawPageLinks()
-drawFilms()
-drawCopyButtons()
-drawFooter()
-const peel = document.querySelector('.peel-view')
-if (peel) drawPeel(peel)
+window.drawPage = () => {
+  here = pages.findIndex((page) => page.id === document.body.dataset.page)
+  const cover = document.querySelector('.stack')
+  if (cover) drawCover(cover)
+  else drawPageLinks()
+  drawFilms()
+  drawCopyButtons()
+  drawFooter()
+  const peel = document.querySelector('.peel-view')
+  if (peel) drawPeel(peel)
+}
+window.drawPage()
