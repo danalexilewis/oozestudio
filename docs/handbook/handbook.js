@@ -8,6 +8,13 @@ const pages = [
   { id: 'next', name: 'Keep going', fill: 'yellow' },
 ]
 let here = 0
+let finished = 0
+try {
+  finished = Math.max(
+    0,
+    Math.min(pages.length, Number(localStorage.getItem('handbook-finished')) || 0),
+  )
+} catch {}
 
 function element(name, text = '', className = '') {
   const made = document.createElement(name)
@@ -16,9 +23,14 @@ function element(name, text = '', className = '') {
   return made
 }
 
-function pageLink(page, className = '') {
+function pageLink(page, className = '', onward = false) {
   const link = element('a', '', className)
   link.href = page.id + '.html'
+  if (!onward && pages.indexOf(page) > finished) {
+    link.removeAttribute('href')
+    link.setAttribute('aria-disabled', 'true')
+    link.title = 'Finish the earlier pages first'
+  }
   link.style.setProperty('--fill', 'var(--' + page.fill + ')')
   return link
 }
@@ -28,6 +40,10 @@ function drawCover(stack) {
   pages.forEach((page, index) => {
     const link = pageLink(page)
     link.append(element('b', index + 1), page.name)
+    if (index < finished) {
+      const sticker = element('span', '✓ Done', 'sticker')
+      link.append(sticker)
+    }
     stack.prepend(link)
   })
   stack.append(element('span', 'Start at the bottom, like a print does.'))
@@ -44,9 +60,9 @@ function drawHeader() {
   pages.forEach((page, index) => {
     const link = pageLink(page)
     link.textContent = index + 1
-    link.title = page.name
+    if (index <= finished) link.title = page.name
     link.setAttribute('aria-label', index + 1 + '. ' + page.name)
-    link.dataset.done = index <= here
+    link.dataset.done = index < finished || index === here
     if (index === here) link.setAttribute('aria-current', 'page')
     steps.append(link)
   })
@@ -59,7 +75,7 @@ function drawPageLinks() {
   onward.setAttribute('aria-label', 'Next page')
   const next = pages[here + 1]
   if (next) {
-    const link = pageLink(next, 'go')
+    const link = pageLink(next, 'go', true)
     link.textContent = 'Next: ' + next.name
     onward.append(link)
   }
@@ -68,6 +84,11 @@ function drawPageLinks() {
     const link = pageLink(back)
     link.textContent = 'Back: ' + back.name
     onward.append(link)
+  }
+  if (!next && here >= 0) {
+    const finish = element('a', 'Finish handbook', 'go finish-handbook')
+    finish.href = 'index.html'
+    onward.prepend(finish)
   }
   document.querySelector('main').append(onward)
 }
@@ -221,6 +242,10 @@ function drawPeel(view) {
 
 window.drawPage = () => {
   here = pages.findIndex((page) => page.id === document.body.dataset.page)
+  if (here > finished) {
+    location.replace(pages[finished].id + '.html')
+    return
+  }
   drawHeader()
   const cover = document.querySelector('.stack')
   if (cover) drawCover(cover)
@@ -231,4 +256,16 @@ window.drawPage = () => {
   const peel = document.querySelector('.peel-view')
   if (peel) drawPeel(peel)
 }
+document.addEventListener(
+  'click',
+  (event) => {
+    if (!event.target.closest('.onward .go')) return
+    if (here < 0) return
+    finished = Math.max(finished, here + 1)
+    try {
+      localStorage.setItem('handbook-finished', String(finished))
+    } catch {}
+  },
+  true,
+)
 window.drawPage()

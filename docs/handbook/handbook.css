@@ -157,6 +157,9 @@ a {
   display: grid;
 }
 .stack a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 12px 28px;
   border: var(--edge);
   border-radius: 40px;
@@ -171,6 +174,21 @@ a {
 .stack b {
   display: inline-block;
   width: 28px;
+}
+.stack a[aria-disabled='true'],
+.bar nav a[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.stack .sticker {
+  margin: 0 0 0 auto;
+  padding: 2px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
 }
 .stack span {
   margin-block-start: 12px;
@@ -564,7 +582,7 @@ footer {
   border-radius: 10px;
 }
 .radio-name {
-  width: 0;
+  width: 116px;
   overflow: hidden;
   transition: width 0.2s;
   font-size: 16px;
@@ -612,10 +630,13 @@ main:focus {
   .bar nav {
     justify-self: center;
   }
-  /* Keep the track title from covering the navigation on a narrow screen. */
+  .radio[data-started='true'] .radio-begin {
+    display: none;
+  }
+  .radio .radio-name,
   .radio[data-named='true'] .radio-name,
   .radio:hover .radio-name {
-    width: 0;
+    width: 64px;
   }
 }
 @media (max-width: 760px) {

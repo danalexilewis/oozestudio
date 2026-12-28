@@ -1,5 +1,6 @@
 // The music in the corner. A visitor can always turn it off.
 const tracks = [
+  { file: 'arcade', name: 'Arcade' },
   { file: 'tokyo-sunset', name: 'Tokyo Sunset' },
   { file: 'bubbles', name: 'Bubbles' },
   { file: 'ocean-breeze', name: 'Ocean Breeze' },
@@ -33,7 +34,7 @@ function drawRadio() {
   // Private windows can refuse storage. The radio only forgets its place.
   let kept = {}
   try {
-    kept = JSON.parse(sessionStorage.getItem('radio')) || {}
+    kept = JSON.parse(sessionStorage.getItem('radio-v2')) || {}
   } catch {}
   let current = 0
   if (tracks[kept.track]) current = kept.track
@@ -124,7 +125,7 @@ function drawRadio() {
     draw()
     showName()
     try {
-      sessionStorage.setItem('radio', JSON.stringify({ track: current }))
+      sessionStorage.setItem('radio-v2', JSON.stringify({ track: current }))
     } catch {}
     if (wasPlaying) void play()
   }
@@ -198,7 +199,7 @@ async function swapPage(address) {
 
 document.addEventListener('click', async (event) => {
   const link = event.target.closest('a')
-  if (!link || !radio.playing() || event.button !== 0) return
+  if (!link || !link.hasAttribute('href') || !radio.playing() || event.button !== 0) return
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   const address = new URL(link.href)
   if (address.origin !== location.origin || address.hash) return
