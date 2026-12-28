@@ -91,6 +91,7 @@ function launchSettings() {
 function loadLibrary() {
   if (libraryLoaded) return
   libraryLoaded = true
+  if (!library) createLibrary()
   library.webContents.loadURL(address).catch(() => {
     libraryLoaded = false
   })
@@ -100,6 +101,7 @@ function layout() {
   if (!window || window.isDestroyed()) return
   const { width, height } = window.getContentBounds()
   panel.setBounds({ x: 0, y: 0, width, height })
+  if (!library) return
   library.setBounds({ x: 0, y: stripHeight, width, height: Math.max(0, height - stripHeight) })
   library.setVisible(tab === 'library' && libraryLoaded)
 }
@@ -134,6 +136,14 @@ function keepInside(contents, home) {
   })
 }
 
+// Made once the server answers. An empty page would hang anything that inspects the window.
+function createLibrary() {
+  library = new WebContentsView({ webPreferences: { sandbox: true } })
+  library.setBackgroundColor('#e3f1f9')
+  window.contentView.addChildView(library)
+  keepInside(library.webContents, address)
+}
+
 function createWindow(hidden) {
   const frame = {}
   if (process.platform === 'darwin') {
@@ -159,12 +169,8 @@ function createWindow(hidden) {
   panel = new WebContentsView({
     webPreferences: { preload: path.join(here, 'preload.cjs'), sandbox: true },
   })
-  library = new WebContentsView({ webPreferences: { sandbox: true } })
-  library.setBackgroundColor('#e3f1f9')
   window.contentView.addChildView(panel)
-  window.contentView.addChildView(library)
   keepInside(panel.webContents)
-  keepInside(library.webContents, address)
   void panel.webContents.loadFile(path.join(here, 'panel/index.html'))
   window.on('resize', layout)
   window.on('close', (event) => {
@@ -226,7 +232,7 @@ function createMenu() {
         {
           label: 'Reload library',
           accelerator: 'CmdOrCtrl+R',
-          click: () => library.webContents.reload(),
+          click: () => library?.webContents.reload(),
         },
         { role: 'togglefullscreen' },
       ],

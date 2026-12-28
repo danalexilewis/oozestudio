@@ -43,12 +43,15 @@ async function answers(port) {
   }
 }
 
+const opened = []
+
 function place(t) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ooze-desktop-'))
-  // Windows holds files for a moment after a program closes.
-  t.after(() =>
-    fs.rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }),
-  )
+  t.after(async () => {
+    // Windows won't delete files a program still has open.
+    for (const app of opened.splice(0)) await app.close().catch(() => {})
+    fs.rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
+  })
   return folder
 }
 
@@ -64,6 +67,7 @@ async function open(folder, port) {
   }
   delete env.ELECTRON_RUN_AS_NODE
   const app = await _electron.launch({ executablePath: program, args, env })
+  opened.push(app)
   async function page(wanted) {
     return until(
       () => app.windows().find((found) => found.url().startsWith(wanted)),
@@ -77,11 +81,11 @@ async function open(folder, port) {
 
 function partNames(page) {
   return page.evaluate(async () => {
-    const opened = indexedDB.open('print-library')
-    await new Promise((resolve) => (opened.onsuccess = resolve))
-    const saved = opened.result.transaction('libraries').objectStore('libraries').get('false')
+    const asked = indexedDB.open('print-library')
+    await new Promise((resolve) => (asked.onsuccess = resolve))
+    const saved = asked.result.transaction('libraries').objectStore('libraries').get('false')
     await new Promise((resolve) => (saved.onsuccess = resolve))
-    opened.result.close()
+    asked.result.close()
     return saved.result.projects[0].parts.map((part) => part.name)
   })
 }
@@ -94,7 +98,6 @@ test('one window runs the server, survives a crash and keeps the library', async
   const folder = place(t)
   const port = await freePort()
   let { app, panel, library } = await open(folder, port)
-  t.after(() => app.close().catch(() => {}))
   await light(panel, 'Running')
   let page = await library()
   await page.getByRole('button', { name: 'New idea' }).first().click()
@@ -187,7 +190,6 @@ test('a busy port is explained, and Start works once it is free', async (t) => {
   await once(other.listen(port, '127.0.0.1'), 'listening')
   t.after(() => other.close())
   const { app, panel } = await open(folder, port)
-  t.after(() => app.close().catch(() => {}))
   await light(panel, 'Needs attention')
   await panel.getByText('already using port ' + port).waitFor()
   other.close()
@@ -201,7 +203,6 @@ test('the assistant tool runs with the Node inside the program', async (t) => {
   const folder = place(t)
   const port = await freePort()
   const { app, panel } = await open(folder, port)
-  t.after(() => app.close().catch(() => {}))
   await light(panel, 'Running')
   const appFolder = await app.evaluate(({ app }) => app.getAppPath())
   const client = new Client({ name: 'desktop-check', version: '1.0.0' })
