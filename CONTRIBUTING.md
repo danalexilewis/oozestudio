@@ -2,14 +2,19 @@
 
 ```sh
 npm install
-npm start        # http://127.0.0.1:4178. Restart it to see a change
+npm run desktop  # the desktop app. Quit and run it again to see a change
+npm start        # only the server, at http://127.0.0.1:4178
 npm run check    # types and formatting
 npm test         # needs Google Chrome
-npm run package  # builds pc/dist/Oozestudio.zip
+npm run installer # builds the installer for this computer, in desktop/dist/release
+npm run package  # builds pc/dist/Oozestudio.zip, which needs Node
 ```
 
 - `app/` is what you see: a React app that saves to the browser.
 - `pc/` is the program that serves it, reads model files and hosts chat.
+- `desktop/` is the Electron window around both. It runs `pc/` in a separate process, so the window still works if the server stops.
+
+The library page in the desktop app is ordinary web content with no special access. Only the panel in `desktop/panel/` can start, stop or read logs, through `desktop/preload.cjs`. Don't use `prompt()` in `app/`: it doesn't exist in Electron. Use `AskSheet`.
 
 The app is in layers, and each calls only the ones below it:
 

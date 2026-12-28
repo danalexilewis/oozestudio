@@ -43,6 +43,7 @@ const snapshotSchema = z.object({
 
 export function chatService(folder, root, options = {}) {
   const providers = options.providers || nativeProviders()
+  const log = options.log || (() => {})
   const auth = chatAuth(folder, options.publicOrigin)
   const { state, save } = openRecords(folder, 'chat.json', {
     libraries: {},
@@ -192,6 +193,10 @@ export function chatService(folder, root, options = {}) {
         }
       } finally {
         clearTimeout(timeout)
+        const detail = [provider.label, c.title, turn.error].filter(Boolean).join(' · ')
+        if (turn.status === 'done') log('Chat', 'info', 'Reply finished', detail)
+        else if (turn.status === 'stopped') log('Chat', 'info', 'Reply stopped', detail)
+        else log('Chat', 'problem', 'Reply failed', detail)
         toolSessions.delete(scope)
         active.delete(c.id)
         change(c)
@@ -366,13 +371,18 @@ export function chatService(folder, root, options = {}) {
   function post(req, res, route, value) {
     if (route.startsWith('/chat/tool/')) return tool(req, route.slice('/chat/tool/'.length), value)
     const origin = auth.origin(req)
-    if (route === '/chat/owner')
-      return auth.ownerSignIn(
-        res,
-        z.object({ key: z.string().max(256), label, library: id }).parse(value),
-      )
-    if (route === '/chat/pair')
-      return auth.pair(res, z.object({ code: checksum, label }).parse(value))
+    if (route === '/chat/owner') {
+      const input = z.object({ key: z.string().max(256), label, library: id }).parse(value)
+      const signedIn = auth.ownerSignIn(res, input)
+      log('Chat', 'info', 'Workspace connected', input.label)
+      return signedIn
+    }
+    if (route === '/chat/pair') {
+      const input = z.object({ code: checksum, label }).parse(value)
+      const paired = auth.pair(res, input)
+      log('Chat', 'info', 'Device paired', input.label)
+      return paired
+    }
     const device = auth.device(req)
     if (route === '/chat/home') {
       const data = state.libraries[device.library]
@@ -406,6 +416,7 @@ export function chatService(folder, root, options = {}) {
     if (route === '/chat/devices') return auth.list(device)
     if (route === '/chat/revoke') {
       auth.revoke(device, z.object({ device: id }).parse(value).device)
+      log('Chat', 'info', 'Device signed out')
       return { ok: true }
     }
     if (route === '/chat/new')

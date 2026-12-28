@@ -9,6 +9,7 @@ import {
   queue,
 } from '../domains/workshop.domain.ts'
 import { download, attachment } from '../client.ts'
+import { AskSheet } from './internal/AskSheet.tsx'
 import { Icon } from './internal/Icon.tsx'
 
 function noteIcon(i: Item) {
@@ -40,6 +41,8 @@ export function ProjectFiles({
   const [selected, pick] = useState<string[]>([])
   const [selecting, select] = useState(false)
   const [compare, show] = useState(false)
+  const [asking, ask] = useState<{ item: string; about: 'tags' | 'length' }>()
+  const asked = d.items.find((i) => i.id === asking?.item)
   const linked = d.items.filter((i) => i.links.includes(p.id))
   const models = linked.filter(isModel)
   const notes = linked.filter((i) => !isModel(i))
@@ -89,12 +92,11 @@ export function ProjectFiles({
                   key={action}
                   onClick={() =>
                     void act(() => {
-                      let parameter = ''
                       if (action === 'Block template') {
-                        parameter = prompt('Length in mm (5–150) for a block-template model.') || ''
-                        if (!parameter) return
+                        ask({ item: i.id, about: 'length' })
+                        return
                       }
-                      queue(d, i, action, parameter)
+                      queue(d, i, action)
                       return save(d)
                     })
                   }
@@ -151,19 +153,7 @@ export function ProjectFiles({
               Use as cover
             </button>
           )}
-          <button
-            onClick={() =>
-              void act(() => {
-                const tags = prompt('Tags', i.tags)
-                if (tags !== null) {
-                  i.tags = tags
-                  return save(d)
-                }
-              })
-            }
-          >
-            Edit tags
-          </button>
+          <button onClick={() => ask({ item: i.id, about: 'tags' })}>Edit tags</button>
         </div>
         {i.pc && <small>{i.pc}</small>}
         {d.projects.length > 1 && (
@@ -349,6 +339,33 @@ export function ProjectFiles({
           <button onClick={() => showNotes(noteLimit + 24)}>Show more references</button>
         )}
       </section>
+      {asked && asking?.about === 'tags' && (
+        <AskSheet
+          title="Edit tags"
+          label="Tags, with commas between"
+          button="Save tags"
+          value={asked.tags}
+          optional
+          close={() => ask(undefined)}
+          answer={(tags) => {
+            asked.tags = tags
+            return save(d)
+          }}
+        />
+      )}
+      {asked && asking?.about === 'length' && (
+        <AskSheet
+          title="Block template"
+          label="Length in mm, from 5 to 150"
+          button="Make block"
+          range={{ min: 5, max: 150 }}
+          close={() => ask(undefined)}
+          answer={(length) => {
+            queue(d, asked, 'Block template', length)
+            return save(d)
+          }}
+        />
+      )}
     </>
   )
 }

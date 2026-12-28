@@ -1,6 +1,6 @@
 {
   "name": "oozestudio",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Keep your 3D print ideas, models and print queue in one cheerful place.",
   "license": "Apache-2.0",
@@ -14,10 +14,12 @@
   },
   "scripts": {
     "start": "node pc/server.mjs",
-    "check": "tsc -p app && prettier --check .",
+    "desktop": "node desktop/build.mjs && electron desktop/dist/app",
+    "check": "tsc -p app && tsc -p desktop && prettier --check .",
     "format": "prettier --write .",
-    "test": "node --test app/test/*.test.ts pc/*.test.mjs",
+    "test": "node --test app/test/*.test.ts pc/*.test.mjs desktop/*.test.mjs",
     "package": "node pc/package.mjs",
+    "installer": "node desktop/build.mjs && electron-builder --config desktop/builder.config.cjs",
     "verify:providers": "node --test pc/providers.live.mjs"
   },
   "dependencies": {
@@ -35,8 +37,11 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
     "playwright": "1.58.2",
     "prettier": "3.10.3",
+    "qrcode-generator": "2.0.4",
     "typescript": "5.8.3"
   },
   "prettier": {

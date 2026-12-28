@@ -16,33 +16,33 @@ It never controls your printer. You slice and start prints the way you do now.
 
 ## Get started
 
-You need [Node.js](https://nodejs.org) 24.12 or newer.
+1. Download **Oozestudio-Setup.exe** for Windows, or **Oozestudio-Mac.dmg** for a Mac with an Apple chip, from the [latest release](https://github.com/danalexilewis/oozestudio/releases/latest).
+2. Open it. The program isn't signed yet, so your computer will warn you. On Windows, choose **More info → Run anyway**. On a Mac, open it once, then choose **Open Anyway** under **System Settings → Privacy & Security**.
+3. Your library starts empty. Tap **New idea**, or **See examples** to look around first.
 
-```sh
-git clone https://github.com/danalexilewis/oozestudio.git
-cd oozestudio
-npm install
-npm start
-```
+<img src="docs/images/desktop.png" alt="The This PC page, showing that Oozestudio is running, with buttons to stop and restart it and a QR code for a phone" width="560">
 
-Open http://127.0.0.1:4178. Your library starts empty. Tap **New idea**, or **See examples** to look around first.
+**This PC** (**This Mac** on a Mac) starts and stops the server your phone uses. **Logs** shows what happened. Closing the window leaves Oozestudio running by the clock, or in the menu bar on a Mac. Choose **Quit** there to stop it.
 
-To use your own folder of models, run `npm start -- "C:\Models"`. To use it from your phone, see [Start on the PC](docs/guide.md#start-on-the-pc).
+Coming from the browser version? [Bring your library with you](docs/guide.md#move-from-the-browser-version).
 
 ## Your files stay yours
 
-There's no account, tracking or cloud. Your library is saved in the browser you use, so a phone and a PC each have their own. Make a backup under **Settings → Export backup** before you clear your browser.
+There's no account, tracking or cloud. Your library is saved in the desktop app or the browser you use, so a phone and a PC each have their own. Make a backup under **Settings → Export backup**.
+
+Once a day, the desktop app asks GitHub whether there's a newer version. Logs stay on your PC for 30 days, and leave out your keys and what you type.
 
 Chat is optional. It uses Codex or Claude on your PC, and sends what you type and the project details it needs to that provider.
 
 ## Status
 
-This is an early version, tested mostly in Chrome. It hasn't had much time on real phones yet. A desktop app with a start button, so you don't need a terminal, is planned.
+This is an early version. It hasn't had much time on real phones yet.
 
 ## More
 
+- [How it works](docs/tour/index.html): a tour with short films, for people who don't write code. Download the repository to watch it
 - [Guide](docs/guide.md): phones, chat, the 3D viewer and other settings
 - [Releases](RELEASES.md): what changed
-- [Working on the code](CONTRIBUTING.md)
+- [Working on the code](CONTRIBUTING.md), and the [brief for agents](AGENTS.md)
 
 [Apache 2.0](LICENSE). Not connected with any printer maker.
