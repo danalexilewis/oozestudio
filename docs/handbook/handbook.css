@@ -42,16 +42,17 @@ body {
   position: sticky;
   z-index: 3;
   top: 0;
-  display: flex;
+  display: grid;
+  grid-template-rows: 64px 48px;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  height: 64px;
-  padding-inline: max(20px, calc(50% - 480px)) max(300px, calc(50% - 480px));
+  gap: 0;
+  height: 112px;
+  padding-inline: max(20px, calc(50% - 480px)) max(20px, env(safe-area-inset-right));
   background: var(--paper);
   border-bottom: var(--edge);
 }
 .home {
+  justify-self: start;
   color: var(--ink);
   font-weight: 800;
   text-decoration: none;
@@ -62,11 +63,16 @@ body {
 .header-pages {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
 }
 .github-link {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
+  min-width: 44px;
+  min-height: 44px;
   gap: 4px;
   color: var(--ink);
   font-size: 14px;
@@ -82,7 +88,7 @@ body {
   display: grid;
   place-items: center;
   width: 44px;
-  height: 36px;
+  height: 44px;
   margin-inline-start: -2.5px;
   border: var(--edge);
   background: #fff;
@@ -196,8 +202,12 @@ a {
 }
 .stack a[aria-disabled='true'],
 .bar nav a[aria-disabled='true'] {
-  opacity: 0.5;
+  color: var(--muted);
+  border-color: #8494a2;
   cursor: not-allowed;
+}
+.stack a[aria-disabled='true'] {
+  background: color-mix(in srgb, var(--fill) 45%, white);
 }
 .stack .sticker {
   margin: 0 0 0 auto;
@@ -662,15 +672,7 @@ main:focus {
 }
 @media (max-width: 900px) {
   .bar {
-    display: grid;
-    grid-template-rows: 64px 48px;
-    gap: 0;
-    height: 112px;
-    padding-inline: 20px;
-  }
-  .header-pages {
-    justify-content: space-between;
-    gap: 6px;
+    padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right));
   }
   .radio[data-started='true'] .radio-begin {
     display: none;
