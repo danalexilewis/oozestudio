@@ -62,6 +62,8 @@ function drawRadio() {
   const next = radioButton('next', 'Next track')
   radio.append(begin, name, mute, next)
   document.body.append(radio)
+  const github = document.querySelector('.bar .github-link')
+  if (github) radio.prepend(github)
 
   function draw(problem = '') {
     const playing = !audio.paused

@@ -87,7 +87,15 @@ function drawHeader() {
     )
     github.setAttribute('aria-label', 'Oozestudio on GitHub, ' + count + ' stars')
   })
-  bottom.append(steps, github)
+  bottom.append(steps)
+  const radio = document.querySelector('.radio')
+  if (radio) {
+    const previous = radio.querySelector('.github-link')
+    if (previous) previous.remove()
+    radio.prepend(github)
+  } else {
+    top.append(github)
+  }
   top.append(home, bottom)
   document.body.prepend(skip, top)
 }

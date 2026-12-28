@@ -59,6 +59,7 @@ body {
 }
 .bar nav {
   display: flex;
+  width: 100%;
 }
 .header-pages {
   display: flex;
@@ -68,6 +69,10 @@ body {
   min-width: 0;
 }
 .github-link {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -87,7 +92,8 @@ body {
 .bar nav a {
   display: grid;
   place-items: center;
-  width: 44px;
+  flex: 1;
+  min-width: 0;
   height: 44px;
   margin-inline-start: -2.5px;
   border: var(--edge);
@@ -653,6 +659,9 @@ footer {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.radio .github-link svg {
+  stroke: none;
+}
 .radio [hidden] {
   display: none;
 }
@@ -698,8 +707,14 @@ main:focus {
     font-size: 16px;
     line-height: 1.2;
   }
-  .bar nav a {
-    width: 30px;
+  .home {
+    font-size: 0;
+    max-width: none;
+    white-space: nowrap;
+  }
+  .home::after {
+    content: 'Ooze';
+    font-size: 16px;
   }
   .peel-view {
     height: 720px;
