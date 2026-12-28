@@ -22,13 +22,15 @@
       </p>
       <div class="peel">
         <div class="peel-view">
-          <div class="peel-stack"></div>
+          <button type="button" id="follow">Follow a date down ↓</button>
+          <div class="peel-canvas">
+            <div class="peel-stack"></div>
+          </div>
+          <div id="layer-words" role="status"></div>
         </div>
         <div class="peel-side">
           <label>Pull apart <input type="range" id="spread" min="0" max="100" value="70" /></label>
           <div class="peel-names" role="group" aria-label="Layers"></div>
-          <div id="layer-words" role="status"></div>
-          <button type="button" id="follow">Follow a new date down</button>
         </div>
       </div>
       <h2>Why it’s built like this</h2>

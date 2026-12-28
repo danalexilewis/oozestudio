@@ -1,5 +1,6 @@
 const pages = [
   { id: 'what', name: 'What you’ve got', fill: 'yellow' },
+  { id: 'look', name: 'Look around Oozestudio', fill: 'coral' },
   { id: 'under', name: 'What’s under the screen', fill: 'sky' },
   { id: 'example', name: 'Watch one change happen', fill: 'mint' },
   { id: 'setup', name: 'Get your own copy', fill: 'lilac' },
@@ -32,7 +33,7 @@ function drawCover(stack) {
   stack.append(element('span', 'Start at the bottom, like a print does.'))
 }
 
-function drawPageLinks() {
+function drawHeader() {
   const skip = element('a', 'Skip to the page', 'skip')
   skip.href = '#main'
   const top = element('header', '', 'bar')
@@ -51,6 +52,9 @@ function drawPageLinks() {
   })
   top.append(home, steps)
   document.body.prepend(skip, top)
+}
+
+function drawPageLinks() {
   const onward = element('nav', '', 'onward')
   onward.setAttribute('aria-label', 'Next page')
   const next = pages[here + 1]
@@ -149,6 +153,7 @@ const layers = [
 ]
 
 function drawPeel(view) {
+  const canvas = view.querySelector('.peel-canvas')
   const stack = view.querySelector('.peel-stack')
   const names = document.querySelector('.peel-names')
   const words = document.querySelector('#layer-words')
@@ -194,7 +199,7 @@ function drawPeel(view) {
 
   spread.addEventListener('input', () => pull(spread.value))
   let from
-  view.addEventListener('pointerdown', (event) => {
+  canvas.addEventListener('pointerdown', (event) => {
     from = { y: event.clientY, amount: Number(spread.value) }
   })
   window.addEventListener('pointermove', (event) => {
@@ -216,6 +221,7 @@ function drawPeel(view) {
 
 window.drawPage = () => {
   here = pages.findIndex((page) => page.id === document.body.dataset.page)
+  drawHeader()
   const cover = document.querySelector('.stack')
   if (cover) drawCover(cover)
   else drawPageLinks()

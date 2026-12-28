@@ -30,7 +30,7 @@ body {
 }
 .skip {
   position: absolute;
-  z-index: 4;
+  z-index: 5;
   padding: 12px;
   background: #fff;
   transform: translateY(-140%);
@@ -47,7 +47,7 @@ body {
   justify-content: space-between;
   gap: 16px;
   height: 64px;
-  padding-inline: max(20px, calc(50% - 480px));
+  padding-inline: max(20px, calc(50% - 480px)) max(300px, calc(50% - 480px));
   background: var(--paper);
   border-bottom: var(--edge);
 }
@@ -259,12 +259,23 @@ button {
 }
 .peel-view {
   display: grid;
-  place-items: center;
-  height: 560px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 640px;
   overflow: hidden;
+  padding: 16px;
   border: var(--edge);
   border-radius: 20px;
   background: #fff;
+}
+.peel-view #follow {
+  justify-self: center;
+  background: var(--yellow);
+}
+.peel-canvas {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
   cursor: ns-resize;
   touch-action: pan-x;
   user-select: none;
@@ -274,6 +285,7 @@ button {
   position: relative;
   width: 220px;
   height: 240px;
+  zoom: 0.78;
   transform-style: preserve-3d;
   transform: translateY(calc(var(--spread) * 165px)) rotateX(56deg) rotateZ(-38deg);
 }
@@ -332,8 +344,11 @@ button {
   content: '● ';
 }
 #layer-words {
-  min-height: 168px;
-  margin-block: 20px 0;
+  min-height: 136px;
+  padding-block-start: 12px;
+  border-top: 2px solid var(--ink);
+  font-size: 16px;
+  line-height: 1.4;
 }
 #layer-words p {
   margin-block: 4px;
@@ -490,7 +505,7 @@ footer {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 24px;
-  padding-block: 24px 104px;
+  padding-block: 24px 40px;
   font-size: 16px;
 }
 .built {
@@ -509,9 +524,9 @@ footer {
 /* The radio */
 .radio {
   position: fixed;
-  z-index: 3;
+  z-index: 4;
+  top: max(4px, env(safe-area-inset-top));
   right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 4px;
@@ -586,6 +601,23 @@ footer {
 main:focus {
   outline: none;
 }
+@media (max-width: 900px) {
+  .bar {
+    display: grid;
+    grid-template-rows: 64px 48px;
+    gap: 0;
+    height: 112px;
+    padding-inline: 20px;
+  }
+  .bar nav {
+    justify-self: center;
+  }
+  /* Keep the track title from covering the navigation on a narrow screen. */
+  .radio[data-named='true'] .radio-name,
+  .radio:hover .radio-name {
+    width: 0;
+  }
+}
 @media (max-width: 760px) {
   .cover,
   .peel,
@@ -605,15 +637,20 @@ main:focus {
     width: 36px;
   }
   .peel-view {
-    height: 470px;
+    height: 620px;
   }
   .peel-stack {
-    zoom: 0.84;
+    zoom: 0.78;
   }
   .shots,
   .shots.three {
     grid-template-columns: minmax(0, 320px);
     justify-content: center;
+  }
+}
+@media (max-width: 380px) {
+  .peel-stack {
+    zoom: 0.68;
   }
 }
 @media (prefers-reduced-motion: reduce) {

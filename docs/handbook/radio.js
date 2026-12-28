@@ -1,4 +1,4 @@
-// The music in the corner. It stays off until someone asks for it.
+// The music in the corner. A visitor can always turn it off.
 const tracks = [
   { file: 'tokyo-sunset', name: 'Tokyo Sunset' },
   { file: 'bubbles', name: 'Bubbles' },
@@ -37,7 +37,14 @@ function drawRadio() {
   } catch {}
   let current = 0
   if (tracks[kept.track]) current = kept.track
-  let started = false
+  // Remember an explicit mute, but let the music start for a new visitor.
+  const muteKey = 'oozestudio-handbook-music-muted'
+  let wantsMusic = true
+  try {
+    if (localStorage.getItem(muteKey) === 'true') wantsMusic = false
+  } catch {}
+  let started = !wantsMusic
+  let needsGesture = false
   let hideName
 
   const radio = document.createElement('section')
@@ -76,45 +83,95 @@ function drawRadio() {
     hideName = setTimeout(() => (radio.dataset.named = false), 4000)
   }
 
-  async function play() {
-    started = true
+  function rememberMute(muted) {
+    try {
+      localStorage.setItem(muteKey, String(muted))
+    } catch {}
+  }
+
+  async function play(automatic = false) {
+    if (!wantsMusic) return
     const wanted = 'music/' + tracks[current].file + '.mp3'
     if (audio.getAttribute('src') !== wanted) audio.src = wanted
     try {
       await audio.play()
+      if (!wantsMusic) {
+        audio.pause()
+        return
+      }
+      started = true
+      needsGesture = false
+      draw()
     } catch (error) {
       // Skipping to the next track interrupts this one. That isn't a problem.
-      if (error.name === 'AbortError') return
+      if (error.name === 'AbortError' || !wantsMusic) return
+      // Browsers may require a click before playing sound. Leave a clear play button.
+      if (automatic && error.name === 'NotAllowedError') {
+        started = false
+        needsGesture = true
+        draw()
+        return
+      }
+      started = true
       draw('Couldn’t play')
       showName()
     }
   }
 
   function skip() {
+    const wasPlaying = !audio.paused || audio.ended
     current = (current + 1) % tracks.length
     draw()
     showName()
     try {
       sessionStorage.setItem('radio', JSON.stringify({ track: current }))
     } catch {}
-    void play()
+    if (wasPlaying) void play()
   }
 
   begin.addEventListener('click', () => {
+    wantsMusic = true
+    rememberMute(false)
+    needsGesture = false
+    started = true
     void play()
     draw()
     showName()
     mute.focus()
   })
   mute.addEventListener('click', () => {
-    if (audio.paused) void play()
-    else audio.pause()
+    if (audio.paused) {
+      wantsMusic = true
+      rememberMute(false)
+      void play()
+    } else {
+      wantsMusic = false
+      needsGesture = false
+      rememberMute(true)
+      audio.pause()
+    }
   })
   next.addEventListener('click', skip)
-  audio.addEventListener('play', () => draw())
+  audio.addEventListener('play', () => {
+    if (!wantsMusic) {
+      audio.pause()
+      return
+    }
+    started = true
+    draw()
+  })
   audio.addEventListener('pause', () => draw())
   audio.addEventListener('ended', skip)
+  function startAfterGesture(event) {
+    if (!needsGesture || !wantsMusic || event.target.closest('.radio')) return
+    if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return
+    needsGesture = false
+    void play(true)
+  }
+  document.addEventListener('click', startAfterGesture)
+  document.addEventListener('keydown', startAfterGesture)
   draw()
+  if (wantsMusic) void play(true)
   return { playing: () => !audio.paused }
 }
 
