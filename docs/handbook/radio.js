@@ -1,6 +1,6 @@
 // The music in the corner. A visitor can always turn it off.
 const tracks = [
-  { file: 'arcade', name: 'Arcade' },
+  { file: 'studio', name: 'Studio' },
   { file: 'tokyo-sunset', name: 'Tokyo Sunset' },
   { file: 'bubbles', name: 'Bubbles' },
   { file: 'ocean-breeze', name: 'Ocean Breeze' },
@@ -34,7 +34,7 @@ function drawRadio() {
   // Private windows can refuse storage. The radio only forgets its place.
   let kept = {}
   try {
-    kept = JSON.parse(sessionStorage.getItem('radio-v2')) || {}
+    kept = JSON.parse(sessionStorage.getItem('radio-v3')) || {}
   } catch {}
   let current = 0
   if (tracks[kept.track]) current = kept.track
@@ -125,7 +125,7 @@ function drawRadio() {
     draw()
     showName()
     try {
-      sessionStorage.setItem('radio-v2', JSON.stringify({ track: current }))
+      sessionStorage.setItem('radio-v3', JSON.stringify({ track: current }))
     } catch {}
     if (wasPlaying) void play()
   }
