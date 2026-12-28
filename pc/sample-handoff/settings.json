@@ -1,0 +1,10 @@
+{
+  "sample": true,
+  "revision": "a1dbed3b-f2c1-4714-b7f4-a0f87332569f",
+  "hash": "761c14d440874cc28e9f20f88d1a01c3d527f75d8a784d60f8796c5b6d838209",
+  "printer": "Custom compact",
+  "volume": "180x180x180",
+  "nozzle": "0.4",
+  "plate": "PEI",
+  "material": "PLA"
+}

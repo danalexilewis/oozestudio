@@ -1,0 +1,47 @@
+{
+  "name": "oozestudio",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Keep your 3D print ideas, models and print queue in one cheerful place.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/danalexilewis/oozestudio.git"
+  },
+  "scripts": {
+    "start": "node pc/server.mjs",
+    "check": "tsc -p app && prettier --check .",
+    "format": "prettier --write .",
+    "test": "node --test app/test/*.test.ts pc/*.test.mjs",
+    "package": "node pc/package.mjs",
+    "verify:providers": "node --test pc/providers.live.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@noble/hashes": "2.5.1",
+    "esbuild": "0.27.1",
+    "fflate": "0.8.4",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "three": "0.187.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.19",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "playwright": "1.58.2",
+    "prettier": "3.10.3",
+    "typescript": "5.8.3"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "printWidth": 100
+  }
+}
