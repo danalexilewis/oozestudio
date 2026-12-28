@@ -71,24 +71,24 @@ function drawHeader() {
 }
 
 function drawPageLinks() {
-  const onward = element('nav', '', 'onward')
-  onward.setAttribute('aria-label', 'Next page')
+  const onward = element('nav', '', 'onward stack')
+  onward.setAttribute('aria-label', 'Handbook pages')
   const next = pages[here + 1]
-  if (next) {
-    const link = pageLink(next, 'go', true)
-    link.textContent = 'Next: ' + next.name
-    onward.append(link)
-  }
-  const back = pages[here - 1]
-  if (back) {
-    const link = pageLink(back)
-    link.textContent = 'Back: ' + back.name
-    onward.append(link)
-  }
+  pages.forEach((page, index) => {
+    const isNext = index === here + 1
+    let style = ''
+    if (isNext) style = 'go'
+    const link = pageLink(page, style, isNext)
+    link.append(element('b', index + 1), page.name)
+    if (!isNext && (index <= here || index < finished))
+      link.append(element('span', '✓ Done', 'sticker'))
+    if (isNext) link.append(element('span', 'Next →', 'sticker'))
+    onward.prepend(link)
+  })
   if (!next && here >= 0) {
     const finish = element('a', 'Finish handbook', 'go finish-handbook')
     finish.href = 'index.html'
-    onward.prepend(finish)
+    onward.append(finish)
   }
   document.querySelector('main').append(onward)
 }
