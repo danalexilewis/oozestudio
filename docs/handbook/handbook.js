@@ -204,10 +204,8 @@ const layers = [
 ]
 
 function drawPeel(view) {
-  const canvas = view.querySelector('.peel-canvas')
   const stack = view.querySelector('.peel-stack')
   const words = document.querySelector('#layer-words')
-  const spread = document.querySelector('#spread')
   const follow = document.querySelector('#follow')
   let timers = []
 
@@ -223,8 +221,7 @@ function drawPeel(view) {
     timers = []
   }
   function pull(amount) {
-    spread.value = amount
-    stack.style.setProperty('--spread', spread.value / 100)
+    stack.style.setProperty('--spread', amount / 100)
   }
 
   layers.forEach((layer, index) => {
@@ -248,16 +245,18 @@ function drawPeel(view) {
     stack.append(plane)
   })
 
-  spread.addEventListener('input', () => pull(spread.value))
-  let from
-  canvas.addEventListener('pointerdown', (event) => {
-    from = { y: event.clientY, amount: Number(spread.value) }
-  })
-  window.addEventListener('pointermove', (event) => {
-    if (from) pull(from.amount + (from.y - event.clientY) / 2.5)
-  })
-  for (const end of ['pointerup', 'pointercancel'])
-    window.addEventListener(end, () => (from = undefined))
+  function followScroll() {
+    if (!view.isConnected) {
+      window.removeEventListener('scroll', followScroll)
+      window.removeEventListener('resize', followScroll)
+      return
+    }
+    const height = window.innerHeight
+    const progress = (height * 0.6 - view.getBoundingClientRect().top) / (height * 0.4)
+    pull(Math.max(0, Math.min(1, progress)) * 100)
+  }
+  window.addEventListener('scroll', followScroll, { passive: true })
+  window.addEventListener('resize', followScroll)
 
   follow.addEventListener('click', () => {
     stop()
@@ -266,7 +265,7 @@ function drawPeel(view) {
       timers.push(setTimeout(() => choose(index, layer.follow), index * 3200))
     })
   })
-  pull(100)
+  followScroll()
   choose(0)
 }
 
