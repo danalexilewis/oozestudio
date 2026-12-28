@@ -313,10 +313,7 @@ button {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   height: 740px;
   overflow: clip;
-  padding: 16px;
-  border: var(--edge);
-  border-radius: 20px;
-  background: #fff;
+  padding: 0;
 }
 .peel-view #follow {
   justify-self: center;
@@ -384,11 +381,14 @@ button {
   border-radius: 8px;
 }
 #layer-words {
+  justify-self: center;
+  width: min(100%, 460px);
   min-height: 136px;
   padding-block-start: 12px;
   border-top: 2px solid var(--ink);
   font-size: 16px;
   line-height: 1.4;
+  text-align: center;
 }
 #layer-words p {
   margin-block: 4px;
