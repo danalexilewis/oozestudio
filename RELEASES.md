@@ -7,6 +7,7 @@
 - **Logs** keeps 30 days of what happened, with search. Keys and messages are left out.
 - It tells you when a new version is out.
 - **Add part**, **Edit tags**, **Block template** and **Correct settings** now ask inside the app.
+- A [handbook](https://danalexilewis.github.io/oozestudio/handbook/) with films shows how to change the app without writing code. `AGENTS.md` briefs the agent that does it.
 - The desktop app has its own library. To bring one from your browser, see [Move from the browser version](docs/guide.md#move-from-the-browser-version).
 
 ## 0.8.0 — 28 December 2026

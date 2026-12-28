@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Make your first change · Oozestudio handbook</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="handbook.css" />
+  </head>
+  <body data-page="change">
+    <main id="main">
+      <h1>Make your first change</h1>
+
+      <p class="lead">Pick something small. The first one is for learning how it feels.</p>
+      <div class="film" data-film="change"></div>
+      <h2>1. Pick something you can see</h2>
+      <p>Open the app and use it until something bugs you. Or start with one of these:</p>
+      <ul>
+        <li>Add a new shape for your own printer.</li>
+        <li>Make the filament colours bigger on the slip.</li>
+        <li>Show how many prints worked on each project.</li>
+      </ul>
+      <h2>2. Describe it</h2>
+      <div class="ask">
+        <p id="first">
+          I’d like to change something in Oozestudio. What happens now: ____. What I’d like instead:
+          ____. I’ll know it works when: ____. Before you start, tell me in plain words what will
+          change and ask me anything that’s unclear. Work on a branch. When it’s ready, open the
+          test copy and tell me what to try.
+        </p>
+        <button type="button" data-copy="first">Copy message</button>
+      </div>
+      <p>
+        A <strong>branch</strong> is a copy with a name. Whatever happens on it, the real app stays
+        as it was.
+      </p>
+      <h2>3. Try it, and be picky</h2>
+      <ol>
+        <li>Do the thing you asked for.</li>
+        <li>Do something ordinary, such as adding an idea. Is it still right?</li>
+        <li>Make the window as narrow as a phone. Small screens are where things go wrong.</li>
+        <li>Say what feels off, even if you can’t say why. “It feels cramped” is useful.</li>
+      </ol>
+      <p>Expect two or three rounds. That’s how everybody works.</p>
+      <h2>4. Record it</h2>
+      <p>
+        On Windows 11, press <kbd>Windows</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>, draw a box around
+        the app, and record yourself using the change. Keep it under 30 seconds and 10 MB. Use the
+        examples rather than your own projects, because
+        <strong>everyone can see this video</strong>.
+      </p>
+      <h2>5. Open a pull request</h2>
+      <div class="film" data-film="pull"></div>
+      <div class="ask">
+        <p id="pull">
+          I’m happy with this. Please run the checks, then send my branch to GitHub and open a pull
+          request. Write the description in plain words: what it does, why I wanted it, and how to
+          try it. Then open it in my browser so I can add my video.
+        </p>
+        <button type="button" data-copy="pull">Copy message</button>
+      </div>
+      <p>
+        Then edit the description on GitHub, drag your video into it, and save. Yours should look
+        something like this:
+      </p>
+      <figure class="request">
+        <div class="request-card">
+          <p class="request-title"><i>1</i> Show the day I need a slip by</p>
+          <p>
+            <i>2</i> <b>What it does.</b> You can pick a day on an order slip, and it shows in the
+            queue.<br /><b>Why.</b> I kept forgetting which prints had a deadline.<br /><b
+              >How to try it.</b
+            >
+            Open a slip, choose Change slip, and pick a day.
+          </p>
+          <p class="request-film"><i>3</i> <span>▶</span> my-change.mp4</p>
+          <p class="request-checks">
+            <i>4</i> <span>✓ Tests</span> <span>✓ Windows installer</span>
+            <span>✓ Mac installer</span>
+          </p>
+          <p><i>5</i> <span class="request-merge">Merge pull request</span></p>
+        </div>
+        <figcaption>
+          <ol>
+            <li><b>A name</b> that says what changed for the person using it.</li>
+            <li><b>A few words.</b> What, why, and how to try it.</li>
+            <li><b>Your video.</b> It saves a page of explaining.</li>
+            <li>
+              <b>Checks.</b> GitHub does these. If one goes red, tell your agent “A check failed.
+              Find out why and fix it.”
+            </li>
+            <li>
+              <b>Merge.</b> Puts your change into the real app. Ask for a look first if you’re not
+              sure.
+            </li>
+          </ol>
+        </figcaption>
+      </figure>
+      <h2>That’s the whole job</h2>
+      <p>Describe, try, record, send. Big changes work the same way. They only take more rounds.</p>
+    </main>
+    <script src="studio/script.js"></script>
+    <script src="handbook.js"></script>
+  </body>
+</html>

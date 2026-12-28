@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What’s under the screen · Oozestudio handbook</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="handbook.css" />
+  </head>
+  <body data-page="under">
+    <main id="main">
+      <h1>What’s under the screen</h1>
+
+      <p class="lead">
+        You can see the screen. You can’t see what’s under it, and that’s fine. You only need to
+        know that something is there.
+      </p>
+      <h2>Pull it apart</h2>
+      <p>
+        This is one order slip. Drag the picture, or use the slider, to lift the layers off each
+        other. Tap a layer to see what it does.
+      </p>
+      <div class="peel">
+        <div class="peel-view">
+          <div class="peel-stack"></div>
+        </div>
+        <div class="peel-side">
+          <label>Pull apart <input type="range" id="spread" min="0" max="100" value="70" /></label>
+          <div class="peel-names" role="group" aria-label="Layers"></div>
+          <div id="layer-words" role="status"></div>
+          <button type="button" id="follow">Follow a new date down</button>
+        </div>
+      </div>
+      <h2>Why it’s built like this</h2>
+      <div class="film" data-film="layers"></div>
+      <p>
+        Each layer has one job, and leans only on the ones below it. You can repaint a screen
+        without risking your records. You can tighten a rule, and every screen obeys it.
+      </p>
+      <p>
+        It helps your agent most of all. When you ask for something, it doesn’t have to guess where
+        the pieces go. <strong>There’s a place for each one already.</strong>
+      </p>
+    </main>
+    <script src="studio/script.js"></script>
+    <script src="handbook.js"></script>
+  </body>
+</html>

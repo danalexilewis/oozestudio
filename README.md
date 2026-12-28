@@ -40,9 +40,11 @@ This is an early version. It hasn't had much time on real phones yet.
 
 ## More
 
-- [How it works](docs/tour/index.html): a tour with short films, for people who don't write code. Download the repository to watch it
+- [Handbook](https://danalexilewis.github.io/oozestudio/handbook/): how to change Oozestudio without writing code
 - [Guide](docs/guide.md): phones, chat, the 3D viewer and other settings
 - [Releases](RELEASES.md): what changed
 - [Working on the code](CONTRIBUTING.md), and the [brief for agents](AGENTS.md)
 
 [Apache 2.0](LICENSE). Not connected with any printer maker.
+
+Built on Strata.

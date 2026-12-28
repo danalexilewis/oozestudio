@@ -1,0 +1,222 @@
+const pages = [
+  { id: 'what', name: 'What you’ve got', fill: 'yellow' },
+  { id: 'under', name: 'What’s under the screen', fill: 'sky' },
+  { id: 'example', name: 'Watch one change happen', fill: 'mint' },
+  { id: 'setup', name: 'Get your own copy', fill: 'lilac' },
+  { id: 'change', name: 'Make your first change', fill: 'coral' },
+  { id: 'next', name: 'Keep going', fill: 'yellow' },
+]
+const here = pages.findIndex((page) => page.id === document.body.dataset.page)
+
+function element(name, text = '', className = '') {
+  const made = document.createElement(name)
+  made.textContent = text
+  if (className) made.className = className
+  return made
+}
+
+function pageLink(page, className = '') {
+  const link = element('a', '', className)
+  link.href = page.id + '.html'
+  link.style.setProperty('--fill', 'var(--' + page.fill + ')')
+  return link
+}
+
+// The cover stacks the pages from the bottom up, in the order you'd print them.
+function drawCover(stack) {
+  pages.forEach((page, index) => {
+    const link = pageLink(page)
+    link.append(element('b', index + 1), page.name)
+    stack.prepend(link)
+  })
+  stack.append(element('span', 'Start at the bottom, like a print does.'))
+}
+
+function drawPageLinks() {
+  const skip = element('a', 'Skip to the page', 'skip')
+  skip.href = '#main'
+  const top = element('header', '', 'bar')
+  const home = element('a', 'Oozestudio handbook', 'home')
+  home.href = 'index.html'
+  const steps = element('nav')
+  steps.setAttribute('aria-label', 'Pages')
+  pages.forEach((page, index) => {
+    const link = pageLink(page)
+    link.textContent = index + 1
+    link.title = page.name
+    link.setAttribute('aria-label', index + 1 + '. ' + page.name)
+    link.dataset.done = index <= here
+    if (index === here) link.setAttribute('aria-current', 'page')
+    steps.append(link)
+  })
+  top.append(home, steps)
+  document.body.prepend(skip, top)
+  const onward = element('nav', '', 'onward')
+  onward.setAttribute('aria-label', 'Next page')
+  const next = pages[here + 1]
+  if (next) {
+    const link = pageLink(next, 'go')
+    link.textContent = 'Next: ' + next.name
+    onward.append(link)
+  }
+  const back = pages[here - 1]
+  if (back) {
+    const link = pageLink(back)
+    link.textContent = 'Back: ' + back.name
+    onward.append(link)
+  }
+  document.querySelector('main').append(onward)
+}
+
+function drawFooter() {
+  const footer = element('footer')
+  const project = element('a', 'Oozestudio on GitHub')
+  project.href = 'https://github.com/danalexilewis/oozestudio'
+  const badge = element('span', '', 'built')
+  badge.innerHTML =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>'
+  badge.append('Built on Strata')
+  footer.append(project, badge)
+  document.body.append(footer)
+}
+
+function drawFilms() {
+  for (const place of document.querySelectorAll('.film')) {
+    const name = place.dataset.film
+    const { title, lines } = window.filmScript[name]
+    const video = element('video')
+    video.controls = true
+    video.playsInline = true
+    video.preload = 'none'
+    video.width = 1280
+    video.height = 720
+    video.poster = 'films/' + name + '.jpg'
+    video.src = 'films/' + name + '.mp4'
+    video.setAttribute('aria-label', 'Film: ' + title)
+    const words = element('details')
+    words.append(element('summary', 'Read it instead'), element('p', lines.join(' ')))
+    place.append(video, words)
+  }
+}
+
+function drawCopyButtons() {
+  for (const button of document.querySelectorAll('[data-copy]')) {
+    const label = button.textContent
+    button.addEventListener('click', async () => {
+      const text = document.getElementById(button.dataset.copy).textContent
+      try {
+        await navigator.clipboard.writeText(text.trim().replace(/\s+/g, ' '))
+        button.textContent = 'Copied'
+      } catch {
+        button.textContent = 'Select the text to copy it'
+      }
+      setTimeout(() => (button.textContent = label), 2500)
+    })
+  }
+}
+
+const layers = [
+  {
+    name: 'Screens',
+    fill: 'yellow',
+    text: 'What you see and tap. This is the only layer you ever need to describe.',
+    follow: 'You pick 14 January. The screen shows it, but nothing is saved yet.',
+    card: '<img src="pictures/after.jpg" alt="" draggable="false">',
+  },
+  {
+    name: 'Requests',
+    fill: 'sky',
+    text: 'The few things a screen is allowed to ask for. A screen can’t reach past this layer.',
+    follow: 'The screen asks: “Please save this library.”',
+    card: '<p>Save this library, please.</p>',
+  },
+  {
+    name: 'Rules',
+    fill: 'mint',
+    text: 'What makes sense. If a rule says no, the save stops and your records aren’t touched.',
+    follow: 'Is it a real day? Yes. Does the slip have a model? Yes. Carry on.',
+    card: '<p>✓ It has a model</p><p>✓ At least one copy</p><p>✓ The date is a real day</p>',
+  },
+  {
+    name: 'Records',
+    fill: 'lilac',
+    text: 'What’s saved on this device. Changes here need the most care, because everything you’ve already saved must still open.',
+    follow: 'Saved. Next time you open the app, the date is still there.',
+    card: '<p>Project: Storage</p><p>Copies: 2</p><p>Filament: Green PLA</p><p>Needed by: 14 Jan</p>',
+  },
+]
+
+function drawPeel(view) {
+  const stack = view.querySelector('.peel-stack')
+  const names = document.querySelector('.peel-names')
+  const words = document.querySelector('#layer-words')
+  const spread = document.querySelector('#spread')
+  const follow = document.querySelector('#follow')
+  let timers = []
+
+  function choose(index, text = layers[index].text) {
+    ;[...stack.children].forEach((plane, i) => (plane.dataset.chosen = i === index))
+    ;[...names.children].forEach((button, i) =>
+      button.setAttribute('aria-pressed', String(i === index)),
+    )
+    words.replaceChildren(element('b', layers[index].name), element('p', text))
+  }
+  function stop() {
+    timers.forEach(clearTimeout)
+    timers = []
+  }
+  function pull(amount) {
+    spread.value = amount
+    stack.style.setProperty('--spread', spread.value / 100)
+  }
+
+  layers.forEach((layer, index) => {
+    const plane = element('div', '', 'plane')
+    plane.style.setProperty('--fill', 'var(--' + layer.fill + ')')
+    plane.style.setProperty('--level', layers.length - 1 - index)
+    plane.innerHTML = '<b>' + layer.name + '</b><div>' + layer.card + '</div>'
+    plane.addEventListener('click', () => {
+      stop()
+      choose(index)
+    })
+    stack.append(plane)
+    const button = element('button', layer.name)
+    button.type = 'button'
+    button.style.setProperty('--fill', 'var(--' + layer.fill + ')')
+    button.addEventListener('click', () => {
+      stop()
+      choose(index)
+    })
+    names.append(button)
+  })
+
+  spread.addEventListener('input', () => pull(spread.value))
+  let from
+  view.addEventListener('pointerdown', (event) => {
+    from = { y: event.clientY, amount: Number(spread.value) }
+  })
+  window.addEventListener('pointermove', (event) => {
+    if (from) pull(from.amount + (from.y - event.clientY) / 2.5)
+  })
+  for (const end of ['pointerup', 'pointercancel'])
+    window.addEventListener(end, () => (from = undefined))
+
+  follow.addEventListener('click', () => {
+    stop()
+    pull(Math.max(85, Number(spread.value)))
+    layers.forEach((layer, index) => {
+      timers.push(setTimeout(() => choose(index, layer.follow), index * 3200))
+    })
+  })
+  pull(70)
+  choose(0)
+}
+
+const cover = document.querySelector('.stack')
+if (cover) drawCover(cover)
+else drawPageLinks()
+drawFilms()
+drawCopyButtons()
+drawFooter()
+const peel = document.querySelector('.peel-view')
+if (peel) drawPeel(peel)
