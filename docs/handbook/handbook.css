@@ -270,15 +270,13 @@ button {
 
 /* The slip you can pull apart */
 .peel {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 24px;
+  max-width: 620px;
   margin-block: 24px;
 }
 .peel-view {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 640px;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  height: 740px;
   overflow: hidden;
   padding: 16px;
   border: var(--edge);
@@ -288,6 +286,12 @@ button {
 .peel-view #follow {
   justify-self: center;
   background: var(--yellow);
+}
+.peel-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: center;
 }
 .peel-canvas {
   display: grid;
@@ -322,6 +326,14 @@ button {
 .plane[data-chosen='true'] {
   outline: 6px solid var(--ink);
 }
+.plane > b {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: white;
+  font-size: 18px;
+}
 .plane p {
   margin: 8px 0;
   padding: 6px 10px;
@@ -336,30 +348,16 @@ button {
   margin-block-start: 6px;
   border-radius: 8px;
 }
-.peel-side label {
+.peel-control {
   display: block;
   color: var(--muted);
   font-size: 16px;
 }
-.peel-side input {
+.peel-control input {
   display: block;
   width: 100%;
   height: 40px;
   accent-color: var(--ink);
-}
-.peel-names {
-  display: grid;
-}
-.peel-names button {
-  margin-block-end: -2px;
-  border-radius: 30px;
-  text-align: start;
-}
-.peel-names button[aria-pressed='true'] {
-  background: var(--fill);
-}
-.peel-names button[aria-pressed='true']::before {
-  content: '● ';
 }
 #layer-words {
   min-height: 136px;
@@ -658,7 +656,7 @@ main:focus {
     width: 36px;
   }
   .peel-view {
-    height: 620px;
+    height: 720px;
   }
   .peel-stack {
     zoom: 0.78;

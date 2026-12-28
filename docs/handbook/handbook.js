@@ -176,17 +176,16 @@ const layers = [
 function drawPeel(view) {
   const canvas = view.querySelector('.peel-canvas')
   const stack = view.querySelector('.peel-stack')
-  const names = document.querySelector('.peel-names')
   const words = document.querySelector('#layer-words')
   const spread = document.querySelector('#spread')
   const follow = document.querySelector('#follow')
   let timers = []
 
   function choose(index, text = layers[index].text) {
-    ;[...stack.children].forEach((plane, i) => (plane.dataset.chosen = i === index))
-    ;[...names.children].forEach((button, i) =>
-      button.setAttribute('aria-pressed', String(i === index)),
-    )
+    ;[...stack.children].forEach((plane, i) => {
+      plane.dataset.chosen = i === index
+      plane.setAttribute('aria-pressed', String(i === index))
+    })
     words.replaceChildren(element('b', layers[index].name), element('p', text))
   }
   function stop() {
@@ -200,6 +199,9 @@ function drawPeel(view) {
 
   layers.forEach((layer, index) => {
     const plane = element('div', '', 'plane')
+    plane.tabIndex = 0
+    plane.setAttribute('role', 'button')
+    plane.setAttribute('aria-label', layer.name + ' layer')
     plane.style.setProperty('--fill', 'var(--' + layer.fill + ')')
     plane.style.setProperty('--level', layers.length - 1 - index)
     plane.innerHTML = '<b>' + layer.name + '</b><div>' + layer.card + '</div>'
@@ -207,15 +209,13 @@ function drawPeel(view) {
       stop()
       choose(index)
     })
-    stack.append(plane)
-    const button = element('button', layer.name)
-    button.type = 'button'
-    button.style.setProperty('--fill', 'var(--' + layer.fill + ')')
-    button.addEventListener('click', () => {
+    plane.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      event.preventDefault()
       stop()
       choose(index)
     })
-    names.append(button)
+    stack.append(plane)
   })
 
   spread.addEventListener('input', () => pull(spread.value))
@@ -231,12 +231,12 @@ function drawPeel(view) {
 
   follow.addEventListener('click', () => {
     stop()
-    pull(Math.max(85, Number(spread.value)))
+    pull(100)
     layers.forEach((layer, index) => {
       timers.push(setTimeout(() => choose(index, layer.follow), index * 3200))
     })
   })
-  pull(70)
+  pull(100)
   choose(0)
 }
 
