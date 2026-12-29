@@ -60,8 +60,17 @@ function drawHeader() {
   const skip = element('a', 'Skip to the page', 'skip')
   skip.href = '#main'
   const top = element('header', '', 'bar')
-  const home = element('a', 'Oozestudio handbook', 'home')
+  const previous = document.querySelector('.bar')
+  const masthead = element('div', '', 'bar-top')
+  const home = element('a', '', 'home')
   home.href = 'index.html'
+  home.setAttribute('aria-label', 'Oozestudio handbook')
+  const mascot = element('img')
+  mascot.src = 'icon.svg'
+  mascot.alt = ''
+  mascot.width = 52
+  mascot.height = 52
+  home.append(mascot, element('span', 'OOZE'))
   const steps = element('nav')
   steps.setAttribute('aria-label', 'Pages')
   pages.forEach((page, index) => {
@@ -87,10 +96,36 @@ function drawHeader() {
     )
     github.setAttribute('aria-label', 'Oozestudio on GitHub, ' + count + ' stars')
   })
-  bottom.append(steps, github)
-  top.append(home, bottom)
+  bottom.append(steps)
+  const actions = element('div', '', 'header-tools')
+  actions.append(github)
+  const radio = previous?.querySelector('.radio')
+  if (radio) actions.append(radio)
+  masthead.append(home, actions)
+  top.append(masthead, bottom)
+  if (previous) previous.remove()
   document.body.prepend(skip, top)
 }
+
+let lastScroll = 0
+let turnAt = 0
+let scrollingDown = false
+window.addEventListener(
+  'scroll',
+  () => {
+    const bar = document.querySelector('.bar')
+    if (!bar) return
+    const scroll = Math.max(0, window.scrollY)
+    if (scroll === lastScroll) return
+    const down = scroll > lastScroll
+    if (down !== scrollingDown) turnAt = lastScroll
+    if (scroll <= 12) delete bar.dataset.progressHidden
+    else if (Math.abs(scroll - turnAt) >= 16) bar.dataset.progressHidden = down
+    lastScroll = scroll
+    scrollingDown = down
+  },
+  { passive: true },
+)
 
 function drawPageLinks() {
   const onward = element('nav', '', 'onward stack')
@@ -168,55 +203,109 @@ const layers = [
   {
     name: 'Screens',
     fill: 'yellow',
-    text: 'What you see and tap. This is the only layer you ever need to describe.',
-    follow: 'You pick 14 January. The screen shows it, but nothing is saved yet.',
+    text: 'You pick 14 January. The screen shows the date while you edit the slip.',
     card: '<img src="pictures/after.jpg" alt="" draggable="false">',
   },
   {
     name: 'Requests',
     fill: 'sky',
-    text: 'The few things a screen is allowed to ask for. A screen can’t reach past this layer.',
-    follow: 'The screen asks: “Please save this library.”',
+    text: 'When you save the slip, the screen asks the app to save the library with the new date.',
     card: '<p>Save this library, please.</p>',
   },
   {
     name: 'Rules',
     fill: 'mint',
-    text: 'What makes sense. If a rule says no, the save stops and your records aren’t touched.',
-    follow: 'Is it a real day? Yes. Does the slip have a model? Yes. Carry on.',
+    text: 'The rules check that the date is valid and the slip has a model. If a check fails, the save stops.',
     card: '<p>✓ It has a model</p><p>✓ At least one copy</p><p>✓ The date is a real day</p>',
   },
   {
     name: 'Records',
     fill: 'lilac',
-    text: 'What’s saved on this device. Changes here need the most care, because everything you’ve already saved must still open.',
-    follow: 'Saved. Next time you open the app, the date is still there.',
+    text: 'The date is saved with the slip. It’s still there the next time you open the app.',
     card: '<p>Project: Storage</p><p>Copies: 2</p><p>Filament: Green PLA</p><p>Needed by: 14 Jan</p>',
   },
 ]
 
-function drawPeel(view) {
-  const canvas = view.querySelector('.peel-canvas')
-  const stack = view.querySelector('.peel-stack')
-  const words = document.querySelector('#layer-words')
-  const spread = document.querySelector('#spread')
-  const follow = document.querySelector('#follow')
-  let timers = []
+let closePeel
 
-  function choose(index, text = layers[index].text) {
+function drawPeel(view) {
+  const stack = view.querySelector('.peel-stack')
+  const scene = view.querySelector('.peel-scene')
+  const leader = view.querySelector('.peel-leader')
+  const words = view.querySelector('#layer-words')
+  let openedAt
+  let arrive
+  let separate
+  let arrived = false
+  let open = false
+  let selected
+  let leaderFrame = 0
+
+  function segment(line, x1, y1, x2, y2) {
+    line.style.left = Math.min(x1, x2) + 'px'
+    line.style.top = Math.min(y1, y2) + 'px'
+    line.style.width = Math.abs(x1 - x2) + 2 + 'px'
+    line.style.height = Math.abs(y1 - y2) + 2 + 'px'
+  }
+  function drawLeader() {
+    leaderFrame = 0
+    const moving = stack.getAnimations({ subtree: true }).length > 0
+    leader.hidden = !open || moving || !selected
+    scene.dataset.explaining = !leader.hidden
+    if (leader.hidden) return
+
+    const origin = scene.getBoundingClientRect()
+    const anchor = selected.querySelector('.plane-anchor').getBoundingClientRect()
+    const bubble = words.getBoundingClientRect()
+    const x = anchor.x - origin.x
+    const y = anchor.y - origin.y
+    const [out, turn, into] = leader.children
+    if (bubble.top > anchor.y && bubble.left < anchor.x) {
+      // On phones the line runs down beside the stack to the bubble below.
+      const rail = bubble.right - origin.x - 24
+      const tip = bubble.top - origin.y
+      segment(out, x, y, rail, y)
+      segment(turn, rail, y, rail, tip)
+      into.hidden = true
+      return
+    }
+    const left = bubble.left - origin.x
+    const middle = bubble.top + bubble.height / 2 - origin.y
+    const rail = left - 18
+    segment(out, x, y, rail, y)
+    segment(turn, rail, y, rail, middle)
+    segment(into, rail, middle, left, middle)
+    into.hidden = false
+  }
+  function scheduleLeader() {
+    if (!leaderFrame) leaderFrame = requestAnimationFrame(drawLeader)
+  }
+
+  function choose(index) {
     ;[...stack.children].forEach((plane, i) => {
       plane.dataset.chosen = i === index
       plane.setAttribute('aria-pressed', String(i === index))
     })
-    words.replaceChildren(element('b', layers[index].name), element('p', text))
+    selected = stack.children[index]
+    words.style.setProperty('--fill', 'var(--' + layers[index].fill + ')')
+    words.replaceChildren(element('b', layers[index].name), element('p', layers[index].text))
+    scheduleLeader()
   }
-  function stop() {
-    timers.forEach(clearTimeout)
-    timers = []
+  function showStack(nextArrived, nextOpen) {
+    if (nextArrived !== arrived) {
+      arrived = nextArrived
+      stack.dataset.arrived = arrived
+    }
+    if (nextOpen !== open) {
+      open = nextOpen
+      stack.dataset.open = open
+      scheduleLeader()
+    }
   }
-  function pull(amount) {
-    spread.value = amount
-    stack.style.setProperty('--spread', spread.value / 100)
+  function openStack() {
+    if (open) return
+    openedAt = window.scrollY
+    showStack(true, true)
   }
 
   layers.forEach((layer, index) => {
@@ -227,42 +316,52 @@ function drawPeel(view) {
     plane.style.setProperty('--fill', 'var(--' + layer.fill + ')')
     plane.style.setProperty('--level', layers.length - 1 - index)
     plane.innerHTML = '<b>' + layer.name + '</b><div>' + layer.card + '</div>'
-    plane.addEventListener('click', () => {
-      stop()
-      choose(index)
-    })
+    plane.append(element('span', '', 'plane-anchor'))
+    plane.addEventListener('click', () => choose(index))
     plane.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return
       event.preventDefault()
-      stop()
       choose(index)
     })
     stack.append(plane)
   })
 
-  spread.addEventListener('input', () => pull(spread.value))
-  let from
-  canvas.addEventListener('pointerdown', (event) => {
-    from = { y: event.clientY, amount: Number(spread.value) }
-  })
-  window.addEventListener('pointermove', (event) => {
-    if (from) pull(from.amount + (from.y - event.clientY) / 2.5)
-  })
-  for (const end of ['pointerup', 'pointercancel'])
-    window.addEventListener(end, () => (from = undefined))
-
-  follow.addEventListener('click', () => {
-    stop()
-    pull(100)
-    layers.forEach((layer, index) => {
-      timers.push(setTimeout(() => choose(index, layer.follow), index * 3200))
-    })
-  })
-  pull(100)
+  function updateStack() {
+    const scroll = Math.max(0, window.scrollY)
+    if (openedAt !== undefined) {
+      if (scroll >= separate || scroll < openedAt - 24 || scroll === 0) openedAt = undefined
+      else return
+    }
+    // Close a little above the opening point so small scroll reversals don't restart it.
+    const shouldOpen = scroll >= separate || (open && scroll >= separate - 24)
+    showStack(scroll >= arrive || shouldOpen, shouldOpen)
+  }
+  function measureStack() {
+    const height = window.innerHeight
+    const top = view.getBoundingClientRect().top + window.scrollY
+    arrive = Math.max(16, top - height * 0.88)
+    separate = Math.max(arrive + 72, top - height * 0.48)
+    updateStack()
+    scheduleLeader()
+  }
+  window.addEventListener('scroll', updateStack, { passive: true })
+  window.addEventListener('resize', measureStack)
+  stack.addEventListener('focusin', openStack)
+  stack.addEventListener('transitionend', scheduleLeader)
+  stack.addEventListener('transitioncancel', scheduleLeader)
+  measureStack()
   choose(0)
+
+  return () => {
+    cancelAnimationFrame(leaderFrame)
+    window.removeEventListener('scroll', updateStack)
+    window.removeEventListener('resize', measureStack)
+  }
 }
 
 window.drawPage = () => {
+  closePeel?.()
+  closePeel = undefined
   here = pages.findIndex((page) => page.id === document.body.dataset.page)
   if (here > finished) {
     location.replace(pages[finished].id + '.html')
@@ -276,7 +375,7 @@ window.drawPage = () => {
   drawCopyButtons()
   drawFooter()
   const peel = document.querySelector('.peel-view')
-  if (peel) drawPeel(peel)
+  if (peel) closePeel = drawPeel(peel)
 }
 document.addEventListener(
   'click',

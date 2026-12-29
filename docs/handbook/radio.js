@@ -54,19 +54,17 @@ function drawRadio() {
   const begin = document.createElement('button')
   begin.type = 'button'
   begin.className = 'radio-begin'
-  begin.innerHTML = '<img src="icon.svg" alt="" width="36" height="36"><span>Play music</span>'
+  begin.textContent = 'Play music'
   const name = document.createElement('span')
   name.className = 'radio-name'
   name.setAttribute('role', 'status')
   const mute = radioButton('sound', 'Mute')
   const next = radioButton('next', 'Next track')
   radio.append(begin, name, mute, next)
-  document.body.append(radio)
+  document.querySelector('.header-tools')?.append(radio)
 
   function draw(problem = '') {
     const playing = !audio.paused
-    radio.dataset.started = started
-    radio.dataset.playing = playing
     const title = problem || tracks[current].name
     name.title = title
     const ticker = document.createElement('span')
@@ -81,7 +79,6 @@ function drawRadio() {
     next.hidden = !started
     name.hidden = !started
     begin.disabled = started
-    begin.querySelector('span').hidden = started
     if (playing) drawButton(mute, 'sound', 'Mute')
     else drawButton(mute, 'muted', 'Play')
   }
@@ -195,7 +192,7 @@ async function swapPage(address) {
   const page = new DOMParser().parseFromString(await answer.text(), 'text/html')
   const main = page.querySelector('main')
   if (!main) throw Error('Not a handbook page')
-  for (const old of document.querySelectorAll('.skip, .bar, main, body > footer')) old.remove()
+  for (const old of document.querySelectorAll('.skip, main, body > footer')) old.remove()
   document.title = page.title
   document.body.dataset.page = page.body.dataset.page
   document.body.prepend(main)

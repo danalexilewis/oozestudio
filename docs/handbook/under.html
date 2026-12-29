@@ -15,24 +15,24 @@
         You can see the screen. You can’t see what’s under it, and that’s fine. You only need to
         know that something is there.
       </p>
-      <h2>Pull it apart</h2>
+      <h2 id="peel-title">Pull it apart</h2>
       <p>
-        This is one order slip. Drag the picture, or use the slider, to lift the layers off each
-        other. Tap a layer to see what it does.
+        This order slip comes apart as you scroll, revealing the four layers that handle a save.
       </p>
-      <div class="peel">
+      <section class="peel" aria-labelledby="peel-title">
         <div class="peel-view">
-          <button type="button" id="follow">Follow a date down ↓</button>
-          <p class="peel-hint">Tap a layer to explore it</p>
-          <div class="peel-canvas">
-            <div class="peel-stack"></div>
+          <p class="peel-hint">Tap the layers from top to bottom to follow the date.</p>
+          <div class="peel-scene">
+            <div class="peel-canvas">
+              <div class="peel-stack"></div>
+            </div>
+            <div class="peel-leader" aria-hidden="true" hidden>
+              <span></span><span></span><span></span>
+            </div>
+            <div id="layer-words" role="status"></div>
           </div>
-          <label class="peel-control"
-            >Pull apart <input type="range" id="spread" min="0" max="100" value="100"
-          /></label>
-          <div id="layer-words" role="status"></div>
         </div>
-      </div>
+      </section>
       <h2>Why it’s built like this</h2>
       <div class="film" data-film="layers"></div>
       <p>
