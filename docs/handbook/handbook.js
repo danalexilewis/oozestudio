@@ -197,7 +197,7 @@ const layers = [
   {
     name: 'Records',
     fill: 'lilac',
-    text: 'What’s saved on this device. Changes here need the most care, because everything you’ve already saved must still open.',
+    text: 'Your saved projects and print history. They need to keep opening when the app changes.',
     follow: 'Saved. Next time you open the app, the date is still there.',
     card: '<p>Project: Storage</p><p>Copies: 2</p><p>Filament: Green PLA</p><p>Needed by: 14 Jan</p>',
   },
@@ -207,6 +207,8 @@ let closePeel
 
 function drawPeel(view) {
   const stack = view.querySelector('.peel-stack')
+  const scene = view.querySelector('.peel-scene')
+  const leader = view.querySelector('.peel-leader')
   const words = view.querySelector('#layer-words')
   const follow = view.querySelector('#follow')
   let timers = []
@@ -215,13 +217,58 @@ function drawPeel(view) {
   let separate
   let arrived = false
   let open = false
+  let selected
+  let leaderFrame = 0
+
+  function segment(line, x1, y1, x2, y2) {
+    line.style.left = Math.min(x1, x2) + 'px'
+    line.style.top = Math.min(y1, y2) + 'px'
+    line.style.width = Math.abs(x1 - x2) + 2 + 'px'
+    line.style.height = Math.abs(y1 - y2) + 2 + 'px'
+  }
+  function drawLeader() {
+    leaderFrame = 0
+    const moving = stack.getAnimations().length > 0
+    leader.hidden = !open || moving || !selected
+    scene.dataset.explaining = !leader.hidden
+    if (leader.hidden) return
+
+    const origin = scene.getBoundingClientRect()
+    const anchor = selected.querySelector('.plane-anchor').getBoundingClientRect()
+    const bubble = words.getBoundingClientRect()
+    const x = anchor.x - origin.x
+    const y = anchor.y - origin.y
+    const [out, turn, into] = leader.children
+    if (bubble.top > anchor.y && bubble.left < anchor.x) {
+      // On phones the line runs down beside the stack to the bubble below.
+      const rail = bubble.right - origin.x - 24
+      const tip = bubble.top - origin.y
+      segment(out, x, y, rail, y)
+      segment(turn, rail, y, rail, tip)
+      into.hidden = true
+      return
+    }
+    const left = bubble.left - origin.x
+    const middle = bubble.top + bubble.height / 2 - origin.y
+    const rail = left - 18
+    segment(out, x, y, rail, y)
+    segment(turn, rail, y, rail, middle)
+    segment(into, rail, middle, left, middle)
+    into.hidden = false
+  }
+  function scheduleLeader() {
+    if (!leaderFrame) leaderFrame = requestAnimationFrame(drawLeader)
+  }
 
   function choose(index, text = layers[index].text) {
     ;[...stack.children].forEach((plane, i) => {
       plane.dataset.chosen = i === index
       plane.setAttribute('aria-pressed', String(i === index))
     })
+    selected = stack.children[index]
+    words.style.setProperty('--fill', 'var(--' + layers[index].fill + ')')
     words.replaceChildren(element('b', layers[index].name), element('p', text))
+    scheduleLeader()
   }
   function stop() {
     timers.forEach(clearTimeout)
@@ -235,6 +282,7 @@ function drawPeel(view) {
     if (nextOpen !== open) {
       open = nextOpen
       stack.dataset.open = open
+      scheduleLeader()
     }
   }
   function openStack() {
@@ -251,6 +299,7 @@ function drawPeel(view) {
     plane.style.setProperty('--fill', 'var(--' + layer.fill + ')')
     plane.style.setProperty('--level', layers.length - 1 - index)
     plane.innerHTML = '<b>' + layer.name + '</b><div>' + layer.card + '</div>'
+    plane.append(element('span', '', 'plane-anchor'))
     plane.addEventListener('click', () => {
       stop()
       choose(index)
@@ -280,10 +329,12 @@ function drawPeel(view) {
     arrive = Math.max(16, top - height * 0.88)
     separate = Math.max(arrive + 72, top - height * 0.48)
     updateStack()
+    scheduleLeader()
   }
   window.addEventListener('scroll', updateStack, { passive: true })
   window.addEventListener('resize', measureStack)
   stack.addEventListener('focusin', openStack)
+  stack.addEventListener('transitionend', scheduleLeader)
 
   follow.addEventListener('click', () => {
     stop()
@@ -297,6 +348,7 @@ function drawPeel(view) {
 
   return () => {
     stop()
+    cancelAnimationFrame(leaderFrame)
     window.removeEventListener('scroll', updateStack)
     window.removeEventListener('resize', measureStack)
   }
