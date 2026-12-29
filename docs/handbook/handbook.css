@@ -93,10 +93,6 @@ body {
   border-bottom: var(--edge);
   transition: transform 220ms ease-out;
 }
-.bar[data-progress-hidden='true'] .header-pages:not(:focus-within) {
-  transform: translateY(-100%);
-  pointer-events: none;
-}
 .github-link {
   display: flex;
   flex: none;
@@ -744,6 +740,12 @@ footer {
 main:focus {
   outline: none;
 }
+@media (max-width: 959px) {
+  .bar[data-progress-hidden='true'] .header-pages:not(:focus-within) {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+}
 @media (min-width: 960px) {
   :root {
     --handbook-progress-height: 0px;
@@ -757,11 +759,7 @@ main:focus {
     border: 0;
     background: transparent;
     transform: translate(-50%, -50%);
-    transition: opacity 180ms ease-out;
-  }
-  .bar[data-progress-hidden='true'] .header-pages:not(:focus-within) {
-    opacity: 0;
-    transform: translate(-50%, -50%);
+    transition: none;
   }
   .bar nav a {
     width: 38px;
@@ -781,8 +779,23 @@ main:focus {
     max-width: 840px;
   }
   .peel {
-    max-width: 860px;
-    margin-inline: auto;
+    display: grid;
+    place-items: center;
+    min-block-size: calc(100svh - var(--handbook-masthead-height));
+  }
+  .peel-view {
+    width: min(100%, 560px);
+    min-block-size: 0;
+    padding: 16px 20px;
+  }
+  .peel-scene {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 220px);
+  }
+  .peel-canvas {
+    grid-column: 1;
+  }
+  #layer-words {
+    grid-column: 2;
   }
 }
 @media (max-width: 900px) {
