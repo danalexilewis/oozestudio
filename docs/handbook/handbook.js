@@ -60,8 +60,17 @@ function drawHeader() {
   const skip = element('a', 'Skip to the page', 'skip')
   skip.href = '#main'
   const top = element('header', '', 'bar')
-  const home = element('a', 'Oozestudio handbook', 'home')
+  const previous = document.querySelector('.bar')
+  const masthead = element('div', '', 'bar-top')
+  const home = element('a', '', 'home')
   home.href = 'index.html'
+  home.setAttribute('aria-label', 'Oozestudio handbook')
+  const mascot = element('img')
+  mascot.src = 'icon.svg'
+  mascot.alt = ''
+  mascot.width = 52
+  mascot.height = 52
+  home.append(mascot, element('span', 'OOZE'))
   const steps = element('nav')
   steps.setAttribute('aria-label', 'Pages')
   pages.forEach((page, index) => {
@@ -88,17 +97,35 @@ function drawHeader() {
     github.setAttribute('aria-label', 'Oozestudio on GitHub, ' + count + ' stars')
   })
   bottom.append(steps)
-  const radio = document.querySelector('.radio')
-  if (radio) {
-    const previous = radio.querySelector('.github-link')
-    if (previous) previous.remove()
-    radio.prepend(github)
-  } else {
-    top.append(github)
-  }
-  top.append(home, bottom)
+  const actions = element('div', '', 'header-tools')
+  actions.append(github)
+  const radio = previous?.querySelector('.radio')
+  if (radio) actions.append(radio)
+  masthead.append(home, actions)
+  top.append(masthead, bottom)
+  if (previous) previous.remove()
   document.body.prepend(skip, top)
 }
+
+let lastScroll = 0
+let turnAt = 0
+let scrollingDown = false
+window.addEventListener(
+  'scroll',
+  () => {
+    const bar = document.querySelector('.bar')
+    if (!bar) return
+    const scroll = Math.max(0, window.scrollY)
+    if (scroll === lastScroll) return
+    const down = scroll > lastScroll
+    if (down !== scrollingDown) turnAt = lastScroll
+    if (scroll <= 12) delete bar.dataset.progressHidden
+    else if (Math.abs(scroll - turnAt) >= 16) bar.dataset.progressHidden = down
+    lastScroll = scroll
+    scrollingDown = down
+  },
+  { passive: true },
+)
 
 function drawPageLinks() {
   const onward = element('nav', '', 'onward stack')

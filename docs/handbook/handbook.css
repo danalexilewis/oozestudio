@@ -9,7 +9,8 @@
   --lilac: #cdb5f5;
   --coral: #ff9a76;
   --edge: 2.5px solid var(--ink);
-  --handbook-header-height: 112px;
+  --handbook-masthead-height: 68px;
+  --handbook-progress-height: 48px;
   background: var(--paper);
   color: var(--ink);
   font:
@@ -43,38 +44,62 @@ body {
   position: sticky;
   z-index: 3;
   top: 0;
-  display: grid;
-  grid-template-rows: 64px 48px;
+}
+.bar-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
   align-items: center;
-  gap: 0;
-  height: var(--handbook-header-height);
-  padding-inline: max(20px, calc(50% - 480px)) max(20px, env(safe-area-inset-right));
+  justify-content: space-between;
+  gap: 8px;
+  height: var(--handbook-masthead-height);
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
   background: var(--paper);
   border-bottom: var(--edge);
 }
 .home {
-  justify-self: start;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
   color: var(--ink);
-  font-weight: 800;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.035em;
   text-decoration: none;
+}
+.home img {
+  width: 52px;
+  height: auto;
+}
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 .bar nav {
   display: flex;
   width: 100%;
 }
 .header-pages {
+  position: absolute;
+  inset: 100% 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
+  height: var(--handbook-progress-height);
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  background: var(--paper);
+  border-bottom: var(--edge);
+  transition: transform 220ms ease-out;
+}
+.bar[data-progress-hidden='true'] .header-pages:not(:focus-within) {
+  transform: translateY(-100%);
+  pointer-events: none;
 }
 .github-link {
-  position: absolute;
-  right: calc(100% + 8px);
-  top: 50%;
-  transform: translateY(-50%);
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: flex-end;
   min-width: 44px;
@@ -87,6 +112,7 @@ body {
   white-space: nowrap;
 }
 .github-link svg {
+  flex: none;
   width: 24px;
   height: 24px;
 }
@@ -123,7 +149,7 @@ footer {
   margin-inline: auto;
 }
 main {
-  padding-block: 56px 40px;
+  padding-block: calc(var(--handbook-progress-height) + 56px) 40px;
 }
 .cover {
   display: grid;
@@ -133,6 +159,11 @@ main {
   width: min(1080px, 100% - 40px);
   min-height: calc(100dvh - 156px);
   align-content: center;
+}
+.cover-mascot {
+  display: block;
+  width: clamp(104px, 14vw, 120px);
+  height: auto;
 }
 h1 {
   margin: 0 0 16px;
@@ -312,7 +343,7 @@ button {
   display: grid;
   align-content: center;
   justify-items: center;
-  min-block-size: calc(100svh - var(--handbook-header-height));
+  min-block-size: calc(100svh - var(--handbook-masthead-height));
   padding: clamp(12px, 3vmin, 32px);
   border: var(--edge);
   border-radius: 28px;
@@ -641,12 +672,9 @@ footer {
 }
 /* The radio */
 .radio {
-  position: fixed;
-  z-index: 4;
-  top: max(4px, env(safe-area-inset-top));
-  right: max(16px, env(safe-area-inset-right));
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 4px;
   padding: 4px;
   border: var(--edge);
@@ -655,6 +683,7 @@ footer {
 }
 .radio button {
   display: grid;
+  flex: none;
   place-items: center;
   width: 44px;
   min-height: 44px;
@@ -667,22 +696,18 @@ footer {
 }
 .radio .radio-begin {
   display: flex;
-  gap: 8px;
   width: auto;
-  padding-inline: 4px 14px;
+  padding-inline: 10px;
   border-radius: 24px;
   color: var(--ink);
   font-size: 16px;
 }
 .radio .radio-begin:disabled {
-  padding: 4px;
-  cursor: default;
-}
-.radio img {
-  border-radius: 10px;
+  display: none;
 }
 .radio-name {
   width: 116px;
+  min-width: 24px;
   overflow: hidden;
   transition: width 0.2s;
   font-size: 16px;
@@ -715,33 +740,13 @@ footer {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.radio .github-link svg {
-  stroke: none;
-}
 .radio [hidden] {
   display: none;
-}
-.radio[data-playing='true'] img {
-  animation: bob 0.8s ease-in-out infinite alternate;
-}
-@keyframes bob {
-  from {
-    transform: rotate(-7deg) translateY(1px);
-  }
-  to {
-    transform: rotate(7deg) translateY(-2px);
-  }
 }
 main:focus {
   outline: none;
 }
 @media (max-width: 900px) {
-  .bar {
-    padding-inline: max(20px, env(safe-area-inset-left)) max(20px, env(safe-area-inset-right));
-  }
-  .radio[data-started='true'] .radio-begin {
-    display: none;
-  }
   .radio .radio-name,
   .radio[data-named='true'] .radio-name,
   .radio:hover .radio-name {
@@ -755,21 +760,17 @@ main:focus {
     gap: 32px;
   }
   main {
-    padding-block-start: 32px;
+    padding-block-start: calc(var(--handbook-progress-height) + 32px);
   }
   .home {
-    max-width: 7em;
-    font-size: 16px;
-    line-height: 1.2;
+    gap: 5px;
+    font-size: 21px;
   }
-  .home {
-    font-size: 0;
-    max-width: none;
-    white-space: nowrap;
+  .home img {
+    width: 44px;
   }
-  .home::after {
-    content: 'Ooze';
-    font-size: 16px;
+  .header-tools {
+    gap: 6px;
   }
   .peel-scene {
     grid-template-columns: minmax(0, 1fr);
@@ -802,6 +803,24 @@ main:focus {
   }
 }
 @media (max-width: 380px) {
+  .bar-top {
+    gap: 4px;
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  }
+  .github-link svg {
+    width: 20px;
+  }
+  .home {
+    font-size: 18px;
+  }
+  .home img {
+    width: 42px;
+  }
+  .radio .radio-name,
+  .radio[data-named='true'] .radio-name,
+  .radio:hover .radio-name {
+    width: 46px;
+  }
   .peel-canvas {
     height: 350px;
   }
@@ -837,13 +856,17 @@ main:focus {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .header-pages {
+    transition: none;
+  }
   .peel-stack {
     --peel-motion: 0ms;
   }
   .radio-ticker {
     animation: none;
   }
-  .radio[data-playing='true'] img {
-    animation: none;
-  }
+}
+.github-link {
+  gap: 3px;
+  font-size: 12px;
 }
