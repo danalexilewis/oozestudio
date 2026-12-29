@@ -625,9 +625,15 @@ figcaption {
   text-align: center;
 }
 .onward {
-  display: grid;
-  max-width: 620px;
+  width: min(100%, 480px);
   margin-block-start: 64px;
+  margin-inline: auto;
+}
+.onward.stack a {
+  min-height: 48px;
+  padding: 8px 20px;
+  font-size: 16px;
+  line-height: 1.4;
 }
 .onward.stack a.go {
   position: relative;
