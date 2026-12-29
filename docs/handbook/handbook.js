@@ -203,29 +203,25 @@ const layers = [
   {
     name: 'Screens',
     fill: 'yellow',
-    text: 'What you see and tap. This is the only layer you ever need to describe.',
-    follow: 'You pick 14 January. The screen shows it, but nothing is saved yet.',
+    text: 'You pick 14 January. The screen shows the date while you edit the slip.',
     card: '<img src="pictures/after.jpg" alt="" draggable="false">',
   },
   {
     name: 'Requests',
     fill: 'sky',
-    text: 'The few things a screen is allowed to ask for. A screen can’t reach past this layer.',
-    follow: 'The screen asks: “Please save this library.”',
+    text: 'When you save the slip, the screen asks the app to save the library with the new date.',
     card: '<p>Save this library, please.</p>',
   },
   {
     name: 'Rules',
     fill: 'mint',
-    text: 'What makes sense. If a rule says no, the save stops and your records aren’t touched.',
-    follow: 'Is it a real day? Yes. Does the slip have a model? Yes. Carry on.',
+    text: 'The rules check that the date is valid and the slip has a model. If a check fails, the save stops.',
     card: '<p>✓ It has a model</p><p>✓ At least one copy</p><p>✓ The date is a real day</p>',
   },
   {
     name: 'Records',
     fill: 'lilac',
-    text: 'Your saved projects and print history. They need to keep opening when the app changes.',
-    follow: 'Saved. Next time you open the app, the date is still there.',
+    text: 'The date is saved with the slip. It’s still there the next time you open the app.',
     card: '<p>Project: Storage</p><p>Copies: 2</p><p>Filament: Green PLA</p><p>Needed by: 14 Jan</p>',
   },
 ]
@@ -237,8 +233,6 @@ function drawPeel(view) {
   const scene = view.querySelector('.peel-scene')
   const leader = view.querySelector('.peel-leader')
   const words = view.querySelector('#layer-words')
-  const follow = view.querySelector('#follow')
-  let timers = []
   let openedAt
   let arrive
   let separate
@@ -255,7 +249,7 @@ function drawPeel(view) {
   }
   function drawLeader() {
     leaderFrame = 0
-    const moving = stack.getAnimations().length > 0
+    const moving = stack.getAnimations({ subtree: true }).length > 0
     leader.hidden = !open || moving || !selected
     scene.dataset.explaining = !leader.hidden
     if (leader.hidden) return
@@ -287,19 +281,15 @@ function drawPeel(view) {
     if (!leaderFrame) leaderFrame = requestAnimationFrame(drawLeader)
   }
 
-  function choose(index, text = layers[index].text) {
+  function choose(index) {
     ;[...stack.children].forEach((plane, i) => {
       plane.dataset.chosen = i === index
       plane.setAttribute('aria-pressed', String(i === index))
     })
     selected = stack.children[index]
     words.style.setProperty('--fill', 'var(--' + layers[index].fill + ')')
-    words.replaceChildren(element('b', layers[index].name), element('p', text))
+    words.replaceChildren(element('b', layers[index].name), element('p', layers[index].text))
     scheduleLeader()
-  }
-  function stop() {
-    timers.forEach(clearTimeout)
-    timers = []
   }
   function showStack(nextArrived, nextOpen) {
     if (nextArrived !== arrived) {
@@ -327,14 +317,10 @@ function drawPeel(view) {
     plane.style.setProperty('--level', layers.length - 1 - index)
     plane.innerHTML = '<b>' + layer.name + '</b><div>' + layer.card + '</div>'
     plane.append(element('span', '', 'plane-anchor'))
-    plane.addEventListener('click', () => {
-      stop()
-      choose(index)
-    })
+    plane.addEventListener('click', () => choose(index))
     plane.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return
       event.preventDefault()
-      stop()
       choose(index)
     })
     stack.append(plane)
@@ -362,19 +348,11 @@ function drawPeel(view) {
   window.addEventListener('resize', measureStack)
   stack.addEventListener('focusin', openStack)
   stack.addEventListener('transitionend', scheduleLeader)
-
-  follow.addEventListener('click', () => {
-    stop()
-    openStack()
-    layers.forEach((layer, index) => {
-      timers.push(setTimeout(() => choose(index, layer.follow), index * 3200))
-    })
-  })
+  stack.addEventListener('transitioncancel', scheduleLeader)
   measureStack()
   choose(0)
 
   return () => {
-    stop()
     cancelAnimationFrame(leaderFrame)
     window.removeEventListener('scroll', updateStack)
     window.removeEventListener('resize', measureStack)
